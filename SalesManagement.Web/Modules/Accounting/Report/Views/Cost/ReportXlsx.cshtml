@@ -1,0 +1,68 @@
+﻿@model Report.Models.CostReportModel
+
+@section styles {
+    <style type="text/css">
+            @DSoft.Excel.ExcelStyles.Default
+    </style>
+}
+
+<table id="report-results" class="table" style="table-layout:fixed" is-protected="true">
+    <colgroup>
+        <col style="width:3.86em" />
+        <col style="width:12.72em" />
+        <col style="width:15.29em" />
+        <col style="width:46.71em" />
+        <col style="width:16.43em" />
+        <col style="width:14.75em" />
+        <col style="width:9.15em" />
+    </colgroup>
+    <thead>
+        <tr>
+            <th cell="A1:G1" colspan="7" class="cell bold h2 align-center verticle-center">@L["Cost of activity at {0} in {1} {2}", Model.Warehouse.Title, Model.Month.ToString("MMMM"), Model.Month.Year]</th>
+        </tr>
+        <tr style="height:30px">
+            <th cell="A2:G2" colspan="7" class="cell bold h2 align-center verticle-center"></th>
+        </tr>
+        <tr>
+            <th cell="A3" class="cell border bold align-center verticle-center">@L["Order"]</th>
+            <th cell="B3" class="cell border bold align-center verticle-center">@L["Voucher"]</th>
+            <th cell="C3" class="cell border bold align-center verticle-center">@L["Time"]</th>
+            <th cell="D3" class="cell border bold align-center verticle-center">@L["Note"]</th>
+            <th cell="E3" class="cell border bold align-center verticle-center">@L["Cost type"]</th>
+            <th cell="F3" class="cell border bold align-center verticle-center">@L["Amount (VNĐ)"]</th>
+            <th cell="G3" class="cell border bold align-center verticle-center">@L["Remark"]</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            var row = 4;
+        }
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td cell="A@(row)" class="cell border align-center verticle-center">@(row - 3)</td>
+                <td cell="B@(row)" class="cell border align-center verticle-center">@item.VoucherCode</td>
+                <td cell="C@(row)" class="cell border align-center verticle-center">@item.Time.ToString("HH:mm dd/MM/yyyy")</td>
+                <td cell="D@(row)" class="cell border align-left verticle-center wrap">@Html.Raw(item.Note)</td>
+                <td cell="E@(row)" class="cell border align-center verticle-center">@L[item.Type]</td>
+                <td cell="F@(row)" class="cell border align-right verticle-center" format="#,#">@item.Amount.ToString("N0")</td>
+                <td cell="G@(row)" class="cell border align-left verticle-center">@item.Remark</td>
+            </tr>
+            row++;
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th cell="A@(row):E@(row)" colspan="5" class="cell border bold align-center verticle-center">@L["Summary"]</th>
+            @if (Model.Items.Count > 0)
+            {
+                <th cell="F@(row)" class="cell border bold align-right verticle-center" is-formula="true" format="#,#">SUM(F4:F@(row - 1))</th>
+            }
+            else
+            {
+                <th cell="F@(row)" class="cell border bold align-right verticle-center"></th>
+            }
+            <th cell="G@(row)" class="cell border align-center verticle-center"></th>
+        </tr>
+    </tfoot>
+</table>

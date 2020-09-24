@@ -1,0 +1,112 @@
+﻿@model PriceLists.Models.ViewModels.PriceListsViewModel
+
+<div id="app">
+    <div class="d-flex flex-column flex-sm-row">
+        <blockquote class="blockquote mr-auto">
+            <p class="mb-0">
+                @L["Detail of voucher [{0}]", @Model.Code]
+            </p>
+            <footer class="blockquote-footer">@Model.CreatedAt</footer>
+        </blockquote>
+        <div class="d-flex justify-content-center justify-content-sm-end">
+            <a href="/categories/pricelists/edit?id=@Model.Id" class="btn btn-ghost-primary align-self-start" title="@L["Edit"]">
+                <i class="fas icon-pencil-alt"></i>
+            </a>
+            <button type="button" v-on:click="Delete" class="btn btn-ghost-danger align-self-start" title="@L["Delete"]"><i class="far icon-trash-alt"></i></button>
+            <button type="button" v-on:click="Export" class="btn btn-ghost-secondary align-self-start" title="@L["Export"]"><i class="far icon-file-excel"></i></button>
+            <button type="button" v-on:click="Print" class="btn btn-ghost-secondary align-self-start" title="@L["Print"]"><i class="fas icon-print"></i></button>
+        </div>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">@L["Title"]</dt>
+        <dd class="col-sm-9">@Model.Title</dd>
+        <dt class="col-sm-3">@L["Activated"]</dt>
+        <dd class="col-sm-9">
+            @if (Model.Activated)
+            {
+                <strong class="text-green">@L["Yes"]</strong>
+            }
+            else
+            {
+                <strong class="text-danger">@L["No"]</strong>
+            }
+        </dd>
+        <dt class="col-sm-3">@L["Customer"]</dt>
+        <dd class="col-sm-9">
+            <ul class="list-inline">
+                @foreach (var customer in Model.Customers)
+                {
+                    <li class="list-inline-item">@customer.FullName</li>
+                }
+            </ul>
+        </dd>
+    </dl>
+
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-stripped">
+            <caption>@L["List of product"]</caption>
+            <thead>
+                <tr>
+                    <th style="width:35px" class="text-center">@L["Order"]</th>
+                    <th>@L["Product"]</th>
+                    <th class="text-right">@L["Unit price (VNĐ)"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var detail in Model.Products)
+                {
+                    <tr>
+                        <td class="text-center">@(Model.Products.IndexOf(detail) + 1)</td>
+                        <td>
+                            <strong>@detail.Product.Code</strong> @detail.Product.Title
+                        </td>
+                        <td class="text-right">@detail.UnitPrice.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @Html.Partial("__ConfirmModal")
+
+    <a href="/categories/pricelists"><i class="fas icon-long-arrow-alt-left"></i> @L["Back to list"]</a>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        new Vue({
+            el: '#app',
+            methods: {
+                Print: function () {
+                    //popup.open('/warehouse/stock/export/print/@Model.Id?action=print', 'Print', 800, 600);
+                },
+                Export: function () {
+                    //popup.open('/warehouse/stock/export/print/@Model.Id?Export=true', 'Export', 800, 600);
+                },
+                Close: function() {
+                },
+                Delete: function() {
+                    $('#confirm-modal').modal('show');
+                },
+                DeleteConfirmed: function(e) {
+                    $(e.target).button('loading');
+                    Api.post({
+                        url: '/categories/pricelists/api/delete',
+                        context: this,
+                        data: { id: '@Model.Id' },
+                        success: function (success) {
+                            if (success) {
+                                window.location.href = '/categories/pricelists';
+                            }
+                        },
+                        complete: function () {
+                            $(e.target).button('reset');
+                            $('#confirm-modal').modal('hide');
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,99 @@
+﻿<div id="app" class="animated fadein d-flex">
+    <aside v-if="Showing" class="aside-menu border-0" style="z-index:0">
+        <div class="card">
+            <div class="card-header">@L["Search"]</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>@L["Warehouse"] <span class="required">*</span></label>
+                    <dsoft-select v-model="Warehouse"
+                                  v-bind:options="{key: 'Code', ajax: {url: '/categories/warehouses/api/search'}}"
+                                  v-bind:required="true"></dsoft-select>
+                </div>
+                <div class="form-group">
+                    <label>@L["Month"] <span class="required">*</span></label>
+                    <dsoft-datetime-picker v-model="Month" v-bind:config="MonthOption"></dsoft-datetime-picker>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="button" class="btn btn-primary btn-ladda" v-on:click="View" title="@L["Search"]">
+                    <i class="fas icon-search"></i>
+                    @L["Search"]
+                </button>
+                <button type="button" class="btn btn-danger" v-on:click="Close" title="@L["Close"]">
+                    <i class="far icon-times-circle"></i>
+                    @L["Close"]
+                </button>
+            </div>
+        </div>
+    </aside>
+    <div v-else>
+        <button type="button" class="btn btn-primary" v-on:click="Open" title="@L["Search"]">
+            <i class="fas icon-search"></i>
+        </button>
+        <div class="d-inline"></div>
+    </div>
+    <div class="embed-responsive ml-auto">
+        <template v-if="ShowReport">
+            <iframe class="embed-responsive-item" v-bind:src="ReportUrl" scrolling="auto"></iframe>
+        </template>
+    </div>
+</div>
+
+@section scripts {
+    <script type="text/javascript">
+        new Vue({
+            el: '#app',
+            mixins: [DSoft.Mixins.List],
+            data: function () {
+                return {
+                    Showing: true,
+                    ShowReport: false,
+                    WarehouseOptions: {},
+                    Warehouse: null,
+                    Month: null,
+                    ReportUrl: null,
+                    MonthOption: { format: 'MM/YYYY', locale: 'vi-VN' }
+                }
+            },
+            mounted: function () {
+                var item = $('.app-body>.main>.card>.card-body'),
+                    padding = item.outerHeight() - item.height();
+                var height = $('.app-body>.main').innerHeight() - $('#app-title').closest('.row').outerHeight(true) - padding;
+                $('#app').height(height);
+            },
+            methods: {
+                View: function () {
+                    this.ShowReport = false;
+                    this.ReportUrl = null;
+
+                    var messages = [];
+                    if (this.Warehouse === null || this.Warehouse === undefined) {
+                        messages.push('@L["{0} is required.", L["Warehouse"]]');
+                    }
+                    if (this.Month === null || this.Month === undefined) {
+                        messages.push('@L["{0} is required.", L["Month"]]');
+                    }
+
+                    if (messages.length) {
+                        mainApp.ShowMessage('Please check following items', messages.join('<br/>'));
+                        return;
+                    }
+
+                     var queryString = $.param({
+                        'Warehouse.Code': this.Warehouse ? this.Warehouse.Code : null,
+                        'Warehouse.Title': this.Warehouse ? this.Warehouse.Title : null,
+                        Month: this.Month
+                     });
+                    this.ReportUrl = '/accounting/accounting-report/saleprofit/report?' + queryString;
+                    this.ShowReport = true;
+                },
+                Close: function () {
+                    this.Showing = false;
+                },
+                Open: function () {
+                    this.Showing = true;
+                }
+            }
+        });
+    </script>
+}

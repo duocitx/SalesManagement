@@ -1,0 +1,251 @@
+﻿<div id="app">
+    <div class="d-flex flex-row justify-content-center">
+        <ul class="nav nav-tabs flex-column place-left">
+            <li class="nav-item">
+                <a class="nav-link" href="/categories/address/province">@L["Province"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/categories/address/district">@L["District"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/categories/address/ward">@L["Ward"]</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active" href="/categories/address/village">@L["Village"]</a>
+            </li>
+        </ul>
+        <div class="animated fadein flex-fill pl-3 nav-tab-contents">
+            <div class="d-flex justify-content-between align-items-center mb-1 toolbar">
+                <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+                <div class="form-inline">
+                    <div class="input-group">
+                        <input class="form-control input-group" v-model="Query" />
+                        <span class="input-group-append">
+                            <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                                <i class="fas icon-search"></i>
+                            </button>
+                        </span>
+                    </div>
+                    <button class="btn btn-outline-primary ml-sm-2" v-on:click="Add" title="@L["Add new"]">
+                        <i class="fas icon-plus"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="table-responsive-sm">
+                <table class="table table-bordered table-hover table-sm">
+                    <colgroup>
+                        <col width="70" />
+                        <col width="35" />
+                        <col />
+                        <col />
+                        <col />
+                        <col />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="text-center"></th>
+                            <th class="text-center">@L["Order"]</th>
+                            <th>@L["Village"]</th>
+                            <th>@L["Ward"]</th>
+                            <th>@L["District"]</th>
+                            <th>@L["Province"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm actions" role="group">
+                                    <button class="btn btn-outline-primary" title="@L["Edit"]" v-on:Click="Edit(Index)">
+                                        <i class="fas icon-pencil-alt"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                        <i class="far icon-trash-alt"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                            <td>{{ Item.Title }}</td>
+                            <td>{{ Item.Ward.Title }}</td>
+                            <td>{{ Item.District.Title }}</td>
+                            <td>{{ Item.Province.Title }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+                <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+            </div>
+        </div>
+    </div>
+    @Html.Partial("__ConfirmModal")
+    <div class="modal fade" id="form" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ FormTitle }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" v-on:click="Close" aria-label="@L["Close"]">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>@L["Province"]</label>
+                        <dsoft-select v-model="Item.Province"
+                                      :options="Province.Options"
+                                      :required="true">
+                        </dsoft-select>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["District"]</label>
+                        <dsoft-select v-model="Item.District"
+                                      :options="District.Options"
+                                      :required="true">
+                        </dsoft-select>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Ward"]</label>
+                        <dsoft-select v-model="Item.Ward"
+                                      :options="Ward.Options"
+                                      :required="true"
+                                      placeholder="Chọn Tổ (Thôn, Xóm)">
+                        </dsoft-select>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Village"]</label>
+                        <input type="text" v-model="Item.Title" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+                        <i class="fas icon-save"></i>
+                        @L["Save changes"]
+                    </button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal" v-on:click="Close">
+                        <i class="fas icon-ban"></i>
+                        @L["Close"]
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            editModal: '#form',
+            addModal: '#form',
+            baseUrl: '/categories/address/village',
+            listUrl: '/categories/address/village/list',
+            deleteUrl: '/categories/address/village/delete',
+            saveUrl: '/categories/address/village/save',
+            formEditTitle: '@L["Edit village"]',
+            formAddTitle: '@L["Add village"]',
+            mixins: [DSoft.Mixins.List, DSoft.Mixins.Form],
+            defaultItem: {
+                Id: 0,
+                Title: '',
+                Province: {},
+                District: {},
+                Ward: {}
+            },
+            data: function () {
+                return {
+                    Query: '',
+                    Province: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: @Json(ViewBag.Provinces),
+                            key: 'Id'
+                        }
+                    },
+                    District: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: [],
+                            key: 'Id'
+                        }
+                    },
+                    Ward: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: [],
+                            key: 'Id'
+                        }
+                    }
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return { Query: this.Query };
+                }
+            },
+            watch: {
+                'Item.Province': {
+                    handler: function (province) {
+                        if (province) {
+                            Api.get({
+                                context: this,
+                                url: '/categories/address/province/getdistricts',
+                                data: {
+                                    'provinceId': province.Id
+                                },
+                                success: function (data) {
+                                    this.District.Options.items = data;
+                                    if (this.Item && this.Item.District) {
+                                        let district = this.Item.District;
+                                        let selected = this.District.Options.items.find(function (s) {
+                                            return s.Id === district.Id;
+                                        });
+                                        if (!selected) {
+                                            this.Item.District = null;
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            this.District.Options.items = [];
+                            if (this.Item) {
+                                this.Item.District = null;
+                            }
+                        }
+                    },
+                    deep: true
+                },
+                'Item.District': {
+                    handler: function (district) {
+                        if (district) {
+                            Api.get({
+                                context: this,
+                                url: '/categories/address/district/getwards',
+                                data: {
+                                    'districtId': district.Id
+                                },
+                                success: function (data) {
+                                    this.Ward.Options.items = data;
+                                    if (this.Item && this.Item.Ward) {
+                                        let ward = this.Item.Ward;
+                                        let selected = this.Ward.Options.items.find(function (s) {
+                                            return s.Id === ward.Id;
+                                        });
+                                        if (!selected) {
+                                            this.Item.Ward = null;
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            this.Ward.Options.items = [];
+                            this.Item.Ward = null;
+                        }
+                    },
+                    deep: true
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

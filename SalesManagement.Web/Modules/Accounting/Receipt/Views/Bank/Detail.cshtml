@@ -1,0 +1,146 @@
+﻿@using DSoft
+@model Receipt.Models.VoucherModel
+<div id="app">
+    <div class="d-flex flex-column flex-sm-row">
+        <blockquote class="blockquote mr-auto">
+            <p class="mb-0">
+                @L["Detail of voucher [{0}]", @Model.Code]
+            </p>
+            <footer class="blockquote-footer">@Model.CreatedTime</footer>
+        </blockquote>
+        <div class="d-flex justify-content-center justify-content-sm-end">
+            @if (User.IsInRole("WAREHOUSE_MANAGER_ROLE"))
+            {
+                if (Model.Approved)
+                {
+                    <button class="btn btn-ghost-danger align-self-start" title="@L["Unlock"]" v-on:click="Lock(false)">
+                        <i class="fas icon-lock"></i>
+                    </button>
+                }
+                else
+                {
+                    <button class="btn btn-ghost-danger align-self-start" title="@L["Lock"]" v-on:click="Lock(true)">
+                        <i class="fas icon-unlock"></i>
+                    </button>
+                }
+            }
+            @if (Model.Approved == false)
+            {
+                <a href="/accounting/receipt/bank/edit/@Model.Id" class="btn btn-ghost-primary align-self-start" title="@L["Edit"]">
+                    <i class="fas icon-pencil-alt"></i>
+                </a>
+                <button type="button" v-on:click="Delete" class="btn btn-ghost-danger align-self-start" title="@L["Delete"]"><i class="far icon-trash-alt"></i></button>
+            }
+            <button type="button" v-on:click="Print" class="btn btn-ghost-secondary align-self-start" title="@L["Print"]"><i class="fas icon-print"></i></button>
+        </div>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">@L["Created time"]</dt>
+        <dd class="col-sm-9">@Model.CreatedTime.ToString("dd/MM/yyyy")</dd>
+        <dt class="col-sm-3">@L["Receipt type"]</dt>
+        <dd class="col-sm-9">@L[Model.PaymentTypeTitle]</dd>
+        <dt class="col-sm-3">@L["Bank account"]</dt>
+        <dd class="col-sm-9">@Model.DebtAccountCode</dd>
+        @if (Model.PaymentType == 1 || Model.PaymentType == 2)
+        {
+            <dt class="col-sm-3">@L["Customer"]</dt>
+            <dd class="col-sm-9">@Model.Person.FullName</dd>
+        }
+        <dt class="col-sm-3">@L["Note"]</dt>
+        <dd class="col-sm-9">@Model.Note</dd>
+        <dt class="col-sm-3">@L["Amount (VNĐ)"]</dt>
+        <dd class="col-sm-9">@Model.TotalAmount.ToString("N0")</dd>
+        <dt class="col-sm-3">@L["Amount in words"]</dt>
+        <dd class="col-sm-9 uppercase-first">@Model.TotalAmount.Read() đồng</dd>
+    </dl>
+
+    @if (Model.PaymentType == 1 || Model.PaymentType == 2)
+    {
+        <div class="table-responsive-sm">
+            <table class="table table-bordered table-sm table-stripped">
+                <caption>@L["Voucher"]</caption>
+                <colgroup>
+                    <col style="width:35px" />
+                    <col style="width:150px" />
+                </colgroup>
+                <thead>
+                    <tr>
+                        <th class="text-center">@L["Order"]</th>
+                        <th class="text-center">@L["Voucher Code"]</th>
+                        <th class="text-right">@L["Amount (VNĐ)"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var detail in Model.Details)
+                    {
+                        <tr>
+                            <td>@(Model.Details.IndexOf(detail) + 1)</td>
+                            <td class="text-center">@detail.Invoice</td>
+                            <td class="text-right">@detail.Amount.ToString("N0")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th class="text-center" colspan="2">@L["Summary"]</th>
+                        <td class="text-right">@Model.TotalAmount.ToString("N0")</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+
+    @Html.Partial("__ConfirmModal")
+
+    <a href="/accounting/receipt/bank"><i class="fas icon-long-arrow-alt-left"></i> @L["Back to list"]</a>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        new Vue({
+            el: '#app',
+            methods: {
+                Print: function() {
+
+                },
+                Close: function() {
+                },
+                Delete: function() {
+                    $('#confirm-modal').modal('show');
+                },
+                DeleteConfirmed: function(e) {
+                    $(e.target).button('loading');
+                    Api.post({
+                        url: '/accounting/receipt/bank/delete',
+                        context: this,
+                        data: { id: '@Model.Id' },
+                        success: function (success) {
+                            if (success) {
+                                window.location.href = '/accounting/receipt/bank';
+                            }
+                        },
+                        complete: function () {
+                            $(e.target).button('reset');
+                            $('#confirm-modal').modal('hide');
+                        }
+                    });
+                },
+                Lock: function (lock) {
+                    Api.post({
+                        url: lock === true ? '/accounting/receipt/bank/approve' : '/accounting/receipt/bank/unapprove',
+                        context: this,
+                        data: { id: '@Model.Id' },
+                        success: function (success) {
+                            if (success) {
+                                window.location.reload();
+                            } else {
+                                // failed
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

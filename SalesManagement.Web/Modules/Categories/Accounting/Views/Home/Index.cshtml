@@ -1,0 +1,152 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="form-inline">
+            <div class="input-group">
+                <input class="form-control input-group" v-model="Query" />
+                <span class="input-group-append">
+                    <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                        <i class="fas icon-search"></i>
+                    </button>
+                </span>
+            </div>
+            <a href="#" class="btn btn-outline-primary ml-sm-2" title="@L["Add new"]" v-on:click="Add">
+                <i class="fas icon-plus"></i>
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-hover table-sm">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+                <col />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th>@L["Code"]</th>
+                    <th>@L["Title"]</th>
+                    <th>@L["Warehouse"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <template v-if="Item.IsSystem === false">
+                            <div class="btn-group btn-group-sm actions" role="group">
+                                <button class="btn btn-outline-primary" title="@L["Edit"]" v-on:Click="Edit(Index)">
+                                    <i class="fas icon-pencil-alt"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                    <i class="far icon-trash-alt"></i>
+                                </button>
+                            </div>
+                        </template>
+                    </td>
+                    <td>{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td>{{ Item.Code }}</td>
+                    <td>{{ Item.Title }}</td>
+                    <td>{{ Item.Warehouse ? Item.Warehouse.Title : '' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+    @Html.Partial("__ConfirmModal")
+    <div class="modal fade" id="form" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ FormTitle }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" v-on:click="Close" aria-label="@L["Close"]">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>@L["Account type"]</label>
+                        <select class="form-control" v-model="Item.ParentCode">
+                            <option value="1111">Tiền mặt</option>
+                            <option value="1121">Tiền gửi Ngân hàng</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Code"]</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text" v-text="Item.ParentCode"></span>
+                            </div>
+                            <input type="text" v-model="Item.Code" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Title"]</label>
+                        <input type="text" v-model="Item.Title" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Warehouse"]</label>
+                        <dsoft-select v-model="Item.Warehouse" v-bind:options="WarehouseOptions"></dsoft-select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">@L["Save changes"]</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" v-on:click="Close">@L["Close"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            addModal: '#form',
+            editModal: '#form',
+            formAddTitle: '@L["Add new account"]',
+            formEditTitle: '@L["Edit account"]',
+            baseUrl: '/categories/accounting',
+            listUrl: '/categories/accounting/api/list',
+            deleteUrl: '/categories/accounting/api/delete',
+            saveUrl: '/categories/accounting/api/save',
+            mixins: [DSoft.Mixins.List, DSoft.Mixins.Form],
+            defaultItem: {
+                Title: '',
+                Code: '',
+                ParentCode: '1121',
+                Warehouse: null
+            },
+            data: function () {
+                return {
+                    Query: '',
+                    WarehouseOptions: { key: 'Code', ajax: { url: '/categories/warehouses/api/search' } }
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return { Query: this.Query };
+                }
+            },
+            watch: {
+                Index: function (value) {
+                    if (value < 0 || value >= this.Items.length) {
+                        this.Item = $.extend(true, {}, this.$options.defaultItem || {});
+                    } else {
+                        this.Item = $.extend(true, {}, this.Items[this.Index]);
+                    }
+                    this.Item.Code = this.Item.Code.substring(4);
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

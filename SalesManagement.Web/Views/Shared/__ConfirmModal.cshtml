@@ -1,0 +1,19 @@
+﻿<div class="modal fade" id="confirm-modal" tabindex="-1" role="dialog" aria-labelledby="confirmModal" aria-hidden="true">
+    <div class="modal-dialog modal-danger" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">@L["Alert"]</h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="@L["Close"]" v-on:click="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>@L["Are you sure delete this record, this operation can not restore?"]</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal" v-on:click="Close">@L["Close"]</button>
+                <button type="button" class="btn btn-danger" v-on:click="DeleteConfirmed">@L["Ok"]</button>
+            </div>
+        </div>
+    </div>
+</div>

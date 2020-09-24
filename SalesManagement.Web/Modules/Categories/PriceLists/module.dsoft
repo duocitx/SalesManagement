@@ -1,0 +1,9 @@
+{
+  "Name": "Price Lists",
+  "Code": "PriceLists",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2019.07.28.1",
+  "Description": "Price Lists",
+  "Dependencies": [ "Customers", "Products" ]
+}

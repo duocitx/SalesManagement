@@ -1,0 +1,8 @@
+﻿// Contextual colors
+
+@each $color, $value in $theme-colors
+{
+    .text-hover-#{$color}:hover{
+        color: $value;
+    }
+}

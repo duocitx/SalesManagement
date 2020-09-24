@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Logger",
+  "Code": "Logger",
+  "Category": "",
+  "Weight": 0,
+  "Version": "0.0.0.1",
+  "Description": "Logger",
+  "Dependencies": []
+}

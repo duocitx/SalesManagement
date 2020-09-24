@@ -1,0 +1,101 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="form-inline">
+            <div class="input-group">
+                <input class="form-control input-group" v-model="Query" />
+                <span class="input-group-append">
+                    <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                        <i class="fas icon-search"></i>
+                    </button>
+                </span>
+            </div>
+            <a href="/categories/pricelists/add" class="btn btn-outline-primary ml-sm-2" title="@L["Add new"]">
+                <i class="fas icon-plus"></i>
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-hover table-sm">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col width="100" />
+                <col />
+                <col width="75" />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center"></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th class="text-center">@L["Code"]</th>
+                    <th>@L["Title"]</th>
+                    <th class="text-center">@L["Activated"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm actions" role="group">
+                            <a :href="'/categories/pricelists/edit?id=' + Item.Id" class="btn btn-outline-primary" title="@L["Edit"]">
+                                <i class="fas icon-pencil-alt"></i>
+                            </a>
+                            <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                <i class="far icon-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td class="text-center">
+                        <a v-bind:href="'/categories/pricelists/detail?id=' + Item.Id">{{ Item.Code }}</a>
+                    </td>
+                    <td>{{ Item.Title }}</td>
+                    <td class="text-center">
+                        <template v-if="Item.Activated">
+                            <strong class="text-green">@L["Yes"]</strong>
+                        </template>
+                        <template v-else>
+                            <strong class="text-danger">@L["No"]</strong>
+                        </template>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+    @Html.Partial("__ConfirmModal")
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/categories/pricelists',
+            listUrl: '/categories/pricelists/api/search',
+            deleteUrl: '/categories/pricelists/api/delete',
+            mixins: [DSoft.Mixins.List],
+            data: function () {
+                return {
+                    Query: '',
+                    Status: 0
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return {
+                        Filter: {
+                            Query: this.Query,
+                            Status: this.Status
+                        }
+                    };
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

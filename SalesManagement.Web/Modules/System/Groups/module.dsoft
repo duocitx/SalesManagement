@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Groups",
+  "Code": "Groups",
+  "Category": "System",
+  "Weight": 0,
+  "Version": "2018.12.1.1",
+  "Description": "Groups",
+  "Dependencies": []
+}

@@ -1,0 +1,199 @@
+﻿$navbar-background-color: #11ACD3;
+$navbar-link-space: 10px;
+$navbar-link-color: #FFF;
+$navbar-link-hover-color: #244B7F;
+$section-title-color: #11acd3;
+$page-title-text-color: #2A9CC3;
+$page-title-text-color-2: #007896;
+$footer-border-color: #11acd3;
+$bootstrap-cell-padding: 15px;
+$menu-icons-background-color: #ff8401;
+
+@import '_variables';
+
+@import '../../assets/fonts/roboto/style.css';
+
+$login-bg: $assets-path + '/images/login-bg.png' !default;
+
+body
+{
+    font-family: 'RobotoRegular', Arial, Helvetica, sans-serif;
+    font-weight: normal;
+    font-size: 14px;
+    background-color: white;
+}
+
+.socials
+{
+    padding-top: 0.25rem;
+
+    .social-link
+    {
+        padding-left: 0.325rem;
+
+        [class*='icon-']
+        {
+            font-size: 1.5em;
+        }
+
+        &.facebook
+        {
+            color: rgb(59, 89, 152);
+        }
+
+        &.google-plus
+        {
+            color: rgb(221, 75, 57)
+        }
+
+        &.twitter
+        {
+            color: rgb(85, 172, 238)
+        }
+
+        &.youtube
+        {
+            color: rgb(255, 0, 0)
+        }
+
+        &.linkedin
+        {
+            color: rgb(0, 123, 181)
+        }
+
+        &.instagram
+        {
+            color: rgb(233, 89, 80)
+        }
+
+        &.vine
+        {
+            color: rgb(0, 191, 143)
+        }
+
+        &.whatsapp
+        {
+            color: rgb(77, 194, 71)
+        }
+    }
+}
+
+.main-menu
+{
+    background-color: $navbar-background-color;
+
+    .navbar-nav
+    {
+        align-items: center;
+    }
+
+    .nav-item
+    {
+        transition: all 0.8s ease 0s;
+
+        &.active, &:hover
+        {
+            background: $navbar-link-hover-color;
+        }
+
+        .nav-link
+        {
+            padding: 1.25em $navbar-link-space;
+            color: $navbar-link-color;
+            font-size: 1.05em;
+            display: block;
+            text-align: center;
+            text-transform: uppercase;
+        }
+    }
+}
+
+.page-title
+{
+    color: $page-title-text-color;
+    font-size: 18px;
+    text-transform: uppercase;
+}
+
+.app-footer
+{
+    border-top: $footer-border-color 2px solid;
+    font-size: 1em;
+}
+
+.section-title
+{
+    position: relative;
+    text-align: center;
+    color: $section-title-color;
+    font-size: 24px;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding-top: 1rem;
+    padding-bottom: 1.5rem;
+}
+
+.event-item
+{
+    .event-item-month
+    {
+        color: $page-title-text-color-2;
+        font-weight: bold;
+        line-height: 54px;
+        font-size: 18px;
+    }
+
+    .event-item-date
+    {
+        color: #d2d2d2;
+        font-weight: bold;
+        line-height: 54px;
+        font-size: 48px;
+    }
+}
+
+.company-info
+{
+    h4
+    {
+        font-size: 1.5em;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    h5
+    {
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+}
+
+@media (max-width: 768px)
+{
+    .container
+    {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .main .container
+    {
+        padding: 0 $bootstrap-cell-padding * 2;
+    }
+}
+
+.menu-icons
+{
+    background-color: $menu-icons-background-color;
+
+    a
+    {
+        color: black;
+    }
+}
+
+.login-intro
+{
+    background: transparent url($login-bg) no-repeat;
+    background-size: contain;
+}

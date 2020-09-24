@@ -1,0 +1,71 @@
+﻿@model Account.Models.LoginViewModel
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-12 col-sm-11 col-lg-8">
+            <div class="card-group">
+                <div class="card p-2 p-sm-4">
+                    <div id="form" class="card-body">
+                        @Html.Partial("__LoginModal")
+                    </div>
+                </div>
+                <div class="card text-white bg-primary py-5 d-sm-down-none login-intro">
+                    <div class="card-body text-center">
+                        <div class="position-absolute" style="bottom:0;right:0;left:0">
+                            <h2>@L["Sales management system"]</h2>
+                            <p>@Html.Raw(L["Developed by {0}", "<a class='text-white' href='mailto:huuduocnguyen@outlook.com'>Huu Duoc Nguyen</a>"])</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section scripts{
+    <script type="text/javascript">
+        new Vue({
+            el: '#form',
+            data: function () {
+                return {
+                    Account: '',
+                    Token: '',
+                    Message: ''
+                };
+            },
+            methods: {
+                Login: function (e) {
+                    this.$validator.validateAll().then((result) => {
+                        if (result) {
+                            $('#btnSubmit').button('loading');
+                            this.Message = '';
+                            Api.post({
+                                context: this,
+                                url: '/account/signin',
+                                data: { account: this.Account, token: this.Token, r: '@Model.R' },
+                                success: function (response) {
+                                    $('#btnSubmit').button('reset');
+                                    if (!response.Success) {
+                                        this.Message = response.Data;
+                                        return;
+                                    }
+                                    window.location.href = response.Data;
+                                },
+                                error: function (xhr) {
+                                    $('#btnSubmit').button('reset');
+                                    if (xhr.status === 400) {
+                                        this.errors = xhr.responseJSON;
+                                        for (var field in xhr.responseJSON) {
+                                            this.errors.set(field, xhr.responseJSON[field]);
+                                        }
+                                    } else {
+                                        //showError();
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

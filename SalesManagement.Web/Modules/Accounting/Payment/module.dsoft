@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Payment",
+  "Code": "Payment",
+  "Category": "Accounting",
+  "Weight": 0,
+  "Version": "2018.11.28.1",
+  "Description": "Payment",
+  "Dependencies": [ "Vouchers", "Journal", "People", "Accounting" ]
+}

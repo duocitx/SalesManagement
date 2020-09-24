@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Modules",
+  "Code": "Modules",
+  "Category": "System",
+  "Weight": 0,
+  "Version": "2016.9.1.1",
+  "Description": "Modules",
+  "Dependencies": []
+}

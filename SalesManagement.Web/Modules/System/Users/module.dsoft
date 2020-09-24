@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Users",
+  "Code": "Users",
+  "Category": "System",
+  "Weight": 0,
+  "Version": "2018.12.15.1",
+  "Description": "Users",
+  "Dependencies": []
+}

@@ -1,0 +1,79 @@
+﻿@using DSoft.Web.Mvc
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta charset="utf-8" />
+    <title>@Title.Concat(L["Sales management system"], " | ")</title>
+    <link href="~/assets/css/report.min.css?v=2019.7.6.1" rel="stylesheet" />
+    @RenderSection("Styles", false)
+</head>
+<body>
+    <div id="toolbar">
+        <div class="toolbar-body">
+            <div class="btn export-excel">
+                <a onclick="exportReport()" href="javascript:void(0)"><span>@L["Export"]</span></a>
+            </div>
+            <div class="btn print">
+                <a onclick="printReport()" href="javascript:void(0)"><span>@L["Print"]</span></a>
+            </div>
+        </div>
+    </div>
+    <page id="printer" size="@(ViewBag.PageSize ?? "A4")" layout="@(ViewBag.PageLayout ?? "portrait")" margin="@(ViewBag.PageMargin ?? "normal")">
+        @RenderBody()
+    </page>
+    <script src="~/assets/js/vendor/jquery.js"></script>
+    <script type="text/javascript">
+		(function() {
+			var bodyContent = document.body.innerHTML;
+			var printContent = document.getElementById('printer').innerHTML;
+			
+			var beforePrint = function() {
+				document.body.innerHTML = printContent;
+			};
+
+			var afterPrint = function() {
+				document.body.innerHTML = bodyContent;
+                window.close();
+			};
+
+			if (window.matchMedia) {
+				var mediaQueryList = window.matchMedia('print');
+				mediaQueryList.addListener(function(mql) {
+					if (mql.matches) {
+						beforePrint();
+					} else {
+						afterPrint();
+					}
+				});
+			}
+
+			window.onbeforeprint = beforePrint;
+			window.onafterprint = afterPrint;
+
+		}());
+	
+        function exportReport() {
+            if (/\?/.test(window.location)) {
+                window.location = window.location + '&Export=true';
+            } else {
+                window.location = window.location + '?Export=true';
+            }
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        jQuery(function () {
+            const action = '@Request.QueryString["action"]';
+            if (action === "print") {
+                printReport();
+            } else if (action === "export") {
+                exportReport();
+            }
+        });
+    </script>
+</body>
+</html>

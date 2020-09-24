@@ -1,0 +1,235 @@
+﻿@model Employees.Models.EmployeeModel
+
+<div id="app" class="animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label>@L["First name"] <span class="required">*</span></label>
+                <input type="text" name="First Name" class="form-control" v-model="Item.FirstName"
+                       v-validate="'required|max:100'"
+                       v-bind:class="{'is-invalid': errors.has('First Name')}" />
+                <div class="invalid-feedback">
+                    {{ errors.first('First Name') }}
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <label>@L["Last name"] <span class="required">*</span></label>
+                <input type="text" name="Last Name" class="form-control" v-model="Item.LastName"
+                       v-validate="'required|max:100'"
+                       v-bind:class="{'is-invalid': errors.has('Last Name')}" />
+                <div class="invalid-feedback">
+                    {{ errors.first('Last Name') }}
+                </div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Mobile"]</label>
+                <input type="text" name="Mobile" class="form-control" v-model="Item.Mobile"
+                       v-validate="{max:20,regex: /^((0|84)[0-9]{9}|((0|84)[0-9]{10}))$/}"
+                       v-bind:class="{'is-invalid': errors.has('Mobile')}" />
+                <div class="invalid-feedback">
+                    {{ errors.first('Mobile') }}
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>@L["Position"]</label>
+            <input type="text" name="Position" class="form-control" v-model="Item.Position"
+                   v-validate="'max:100'"
+                   v-bind:class="{'is-invalid': errors.has('Position')}" />
+            <div class="invalid-feedback">
+                {{ errors.first('Position') }}
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Province"]</label>
+                <dsoft-select v-model="Item.Province"
+                              :options="Province.Options">
+                </dsoft-select>
+            </div>
+            <div class="form-group col-md-6">
+                <label>@L["District"]</label>
+                <dsoft-select v-model="Item.District"
+                              :options="District.Options">
+                </dsoft-select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Ward"]</label>
+                <dsoft-select v-model="Item.Ward"
+                              :options="Ward.Options">
+                </dsoft-select>
+            </div>
+            <div class="form-group col-md-6">
+                <label>@L["Village"]</label>
+                <dsoft-select v-model="Item.Village"
+                              :options="Village.Options">
+                </dsoft-select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>@L["Street"]</label>
+            <input type="text" name="Street" v-model="Item.Street" class="form-control"
+                   v-validate="'max:100'"
+                   v-bind:class="{'is-invalid': errors.has('Street')}" />
+            <div class="invalid-feedback">
+                {{ errors.first('Street') }}
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+            <i class="fas icon-save"></i>
+            @L["Save"]
+        </button>
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="SaveAndNew">
+            <i class="fas icon-save"></i>
+            @L["Save & New"]
+        </button>
+        <a href="/categories/employees" class="btn btn-danger">
+            <i class="fas icon-ban"></i>
+            @L["Close"]
+        </a>
+    </div>
+</div>
+
+@section scripts{
+<script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/categories/employees',
+            saveUrl: '/categories/employees/api/save',
+            addUrl: '/categories/employees/add',
+            mixins: [DSoft.Mixins.Form],
+            data: function () {
+                return {
+                    Item: @Json(Model),
+                    Province: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: @Json(ViewBag.Provinces),
+                            key: 'Id'
+                        }
+                    },
+                    District: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: [],
+                            key: 'Id'
+                        }
+                    },
+                    Ward: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: [],
+                            key: 'Id'
+                        }
+                    },
+                    Village: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            items: [],
+                            key: 'Id'
+                        }
+                    }
+                }
+            },
+            watch: {
+                'Item.Province': {
+                    handler: function (province) {
+                        if (province) {
+                            Api.get({
+                                context: this,
+                                url: '/categories/address/province/getdistricts',
+                                data: {
+                                    'provinceId': province.Id
+                                },
+                                success: function (data) {
+                                    this.District.Options.items = data;
+                                    if (this.Item && this.Item.District) {
+                                        let district = this.Item.District;
+                                        let selected = this.District.Options.items.find(function (s) {
+                                            return s.Id === district.Id;
+                                        });
+                                        if (!selected) {
+                                            this.Item.District = null;
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            this.District.Options.items = [];
+                            this.Item.District = null;
+                        }
+                    },
+                    deep: true
+                },
+                'Item.District': {
+                    handler: function (district) {
+                        if (district) {
+                            Api.get({
+                                context: this,
+                                url: '/categories/address/district/getwards',
+                                data: {
+                                    'districtId': district.Id
+                                },
+                                success: function (data) {
+                                    this.Ward.Options.items = data;
+                                    if (this.Item && this.Item.Ward) {
+                                        let ward = this.Item.Ward;
+                                        let selected = this.Ward.Options.items.find(function (s) {
+                                            return s.Id === ward.Id;
+                                        });
+                                        if (!selected) {
+                                            this.Item.Ward = null;
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            this.Ward.Options.items = [];
+                            this.Item.Ward = null;
+                        }
+                    },
+                    deep: true
+                },
+                'Item.Ward': {
+                    handler: function (ward) {
+                        if (ward) {
+                            Api.get({
+                                context: this,
+                                url: '/categories/address/ward/getvillages',
+                                data: {
+                                    'wardId': ward.Id
+                                },
+                                success: function (data) {
+                                    this.Village.Options.items = data;
+                                    if (this.Item && this.Item.Village) {
+                                        let village = this.Item.Village;
+                                        let selected = this.Village.Options.items.find(function (s) {
+                                            return s.Id === village.Id;
+                                        });
+                                        if (!selected) {
+                                            this.Item.Village = null;
+                                        }
+                                    }
+                                }
+                            });
+                        } else {
+                            this.Village.Options.items = [];
+                            this.Item.Village = null;
+                        }
+                    },
+                    deep: true
+                }
+            }
+        };
+
+        new Vue(viewModel);
+</script>
+}

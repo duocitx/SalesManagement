@@ -1,0 +1,150 @@
+﻿@model Stock.Models.VoucherExportModel
+<div id="app">
+    <div class="d-flex flex-column flex-sm-row">
+        <blockquote class="blockquote mr-auto">
+            <p class="mb-0">
+                @L["Detail of voucher [{0}]", @Model.Code]
+            </p>
+            <footer class="blockquote-footer">@Model.CreatedAt</footer>
+        </blockquote>
+        <div class="d-flex justify-content-center justify-content-sm-end">
+            @if (User.IsInRole("WAREHOUSE_MANAGER_ROLE") && Model.Payed == false)
+            {
+                if (Model.Approved)
+                {
+                    <button class="btn btn-ghost-danger align-self-start" title="@L["Unlock"]" v-on:click="Lock(false)">
+                        <i class="fas icon-lock"></i>
+                    </button>
+                }
+                else
+                {
+                    <button class="btn btn-ghost-danger align-self-start" title="@L["Lock"]" v-on:click="Lock(true)">
+                        <i class="fas icon-unlock"></i>
+                    </button>
+                }
+            }
+            @if (Model.AllowModify)
+            {
+                <a href="/warehouse/stock/export/edit/@Model.Id" class="btn btn-ghost-primary align-self-start" title="@L["Edit"]">
+                    <i class="fas icon-pencil-alt"></i>
+                </a>
+                <button type="button" v-on:click="Delete" class="btn btn-ghost-danger align-self-start" title="@L["Delete"]"><i class="far icon-trash-alt"></i></button>
+            }
+            <button type="button" v-on:click="Export" class="btn btn-ghost-secondary align-self-start" title="@L["Export"]"><i class="far icon-file-excel"></i></button>
+            <button type="button" v-on:click="Print" class="btn btn-ghost-secondary align-self-start" title="@L["Print"]"><i class="fas icon-print"></i></button>
+        </div>
+    </div>
+
+    <dl class="row">
+        <dt class="col-sm-3">@L["Created time"]</dt>
+        <dd class="col-sm-9">@Model.CreatedTime.ToString("dd/MM/yyyy")</dd>
+        <dt class="col-sm-3">@L["Customer"]</dt>
+        <dd class="col-sm-9">@Model.Person.FullName</dd>
+        <dt class="col-sm-3">@L["Warehouse"]</dt>
+        <dd class="col-sm-9">@Model.Warehouse.Title</dd>
+        <dt class="col-sm-3">@L["Note"]</dt>
+        <dd class="col-sm-9">@Model.Note</dd>
+    </dl>
+
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-stripped">
+            <caption>@L["Details"]</caption>
+            <thead>
+                <tr>
+                    <th>@L["Order"]</th>
+                    <th>@L["Product"]</th>
+                    <th class="text-right">@L["Quantity"]</th>
+                    <th class="text-right">@L["Total weight (Kg)"]</th>
+                    <th class="text-right">@L["Price (VNĐ)"]</th>
+                    <th class="text-right">@L["Cost (VNĐ)"]</th>
+                    <th class="text-right">@L["Amount (VNĐ)"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var detail in Model.Details)
+                {
+                    <tr>
+                        <td>@(Model.Details.IndexOf(detail) + 1)</td>
+                        <td>
+                            <div><strong>@detail.Product.Title</strong></div>
+                            <div>@L["Code"]: @detail.Product.Code</div>
+                            <div>@L["Unit"]: @detail.Product.Unit</div>
+                            <div>@L["Unit weight (Kg)"]: @detail.Product.Weight.ToString("N0")</div>
+                        </td>
+                        <td class="text-right">@detail.Quantity.ToString("N0")</td>
+                        <td class="text-right">@detail.Weight.ToString("N0")</td>
+                        <td class="text-right">@detail.Price.ToString("N0")</td>
+                        <td class="text-right">@detail.Cost.ToString("N0")</td>
+                        <td class="text-right">@detail.Amount.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th class="text-center" colspan="2">@L["Summary"]</th>
+                    <td class="text-right">@Model.TotalQuantity.ToString("N0")</td>
+                    <td class="text-right">@Model.TotalWeight.ToString("N0")</td>
+                    <td class="text-right">@Model.TotalPrice.ToString("N0")</td>
+                    <td class="text-right">@Model.TotalCost.ToString("N0")</td>
+                    <td class="text-right">@Model.TotalAmount.ToString("N0")</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    @Html.Partial("__ConfirmModal")
+
+    <a href="/warehouse/stock/export"><i class="fas icon-long-arrow-alt-left"></i> @L["Back to list"]</a>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        new Vue({
+            el: '#app',
+            methods: {
+                Print: function () {
+                    popup.open('/warehouse/stock/export/print/@Model.Id?action=print', 'Print', 800, 600);
+                },
+                Export: function () {
+                    popup.open('/warehouse/stock/export/print/@Model.Id?Export=true', 'Export', 800, 600);
+                },
+                Close: function() {
+                },
+                Delete: function() {
+                    $('#confirm-modal').modal('show');
+                },
+                DeleteConfirmed: function(e) {
+                    $(e.target).button('loading');
+                    Api.post({
+                        url: '/warehouse/stock/export/delete',
+                        context: this,
+                        data: { id: '@Model.Id' },
+                        success: function (success) {
+                            if (success) {
+                                window.location.href = '/warehouse/stock/export';
+                            }
+                        },
+                        complete: function () {
+                            $(e.target).button('reset');
+                            $('#confirm-modal').modal('hide');
+                        }
+                    });
+                },
+                Lock: function (lock) {
+                    Api.post({
+                        url: lock === true ? '/warehouse/stock/export/approve' : '/warehouse/stock/export/unapprove',
+                        context: this,
+                        data: { id: '@Model.Id' },
+                        success: function (success) {
+                            if (success) {
+                                window.location.reload();
+                            } else {
+                                // failed
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

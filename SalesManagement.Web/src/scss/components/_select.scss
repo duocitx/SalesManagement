@@ -1,0 +1,62 @@
+﻿.dsoft-select {
+    position: relative;
+
+    .select-control {
+        cursor: default;
+
+        .form-control {
+            padding-right: 1.725rem;
+            min-height: 2rem;
+
+            .close {
+                outline: none !important;
+                cursor: default;
+            }
+        }
+
+        > .show-options {
+            cursor: default;
+            position: absolute;
+            top: 0;
+            right: .75rem;
+            font-size: $font-size-base;
+            line-height: 1.5;
+            padding: 0.375rem 0;
+            outline: none;
+        }
+    }
+
+    .select-options {
+        position: absolute;
+        top: 100%;
+        margin-top: 1px;
+        left: 0;
+        min-width: 100%;
+        background: $white;
+        border: 1px solid $input-border-color;
+        box-shadow: 0 0 7px $input-border-color;
+        z-index: 1030;
+        max-height: 20rem;
+        overflow-y: auto;
+
+        .form-control {
+        }
+
+        .select-option {
+            cursor: default;
+
+            &.selected, &.active, &:hover {
+                background-color: $blue;
+                color: $white;
+            }
+        }
+    }
+
+    &.multiple {
+        .select-control {
+            .form-control {
+                padding-right: .75rem;
+            }
+        }
+    }
+}

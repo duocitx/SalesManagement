@@ -1,0 +1,219 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="d-flex">
+            <dsoft-filter-form v-model="Query" filter-title="@L["Filter"]" search-title="@L["Search"]" v-on:search="Search">
+                <div class="form-row">
+                    <div class="form-group col-sm-6">
+                        <label>@L["Customer"]</label>
+                        <dsoft-select v-model="Customer" v-bind:options="Options.Customer"></dsoft-select>
+                    </div>
+                    <div class="form-group col-sm-6">
+                        <label>@L["Sale staff"]</label>
+                        <dsoft-select v-model="SaleStaff" v-bind:options="Options.SaleStaff"></dsoft-select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-sm-6">
+                        <label>@L["Warehouse"]</label>
+                        <dsoft-select v-model="Warehouse" v-bind:options="Options.Warehouse"></dsoft-select>
+                    </div>
+                    <div class="form-group col-sm-6">
+                        <label>@L["Status"]</label>
+                        <select class="form-control" v-model="Status">
+                            <option value="-1">@L["All"]</option>
+                            <option value="1">@L["Lock"]</option>
+                            <option value="0">@L["Unlock"]</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-sm-6">
+                        <label>@L["From date"]</label>
+                        <dsoft-datetime-picker v-model="FromDate" v-bind:config="{format: 'DD/MM/YYYY'}"></dsoft-datetime-picker>
+                    </div>
+                    <div class="form-group col-sm-6">
+                        <label>@L["To date"]</label>
+                        <dsoft-datetime-picker v-model="ToDate" v-bind:config="{format: 'DD/MM/YYYY'}"></dsoft-datetime-picker>
+                    </div>
+                </div>
+            </dsoft-filter-form>
+            <a href="/warehouse/stock/export/add" class="btn btn-outline-primary ml-sm-2" title="@L["Add new"]">
+                <i class="fas icon-plus"></i>
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-hover">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center"></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th class="text-center">@L["Code"]</th>
+                    <th class="text-center">@L["Created at"]</th>
+                    <th>@L["Customer"]</th>
+                    <th>@L["Sale staff"]</th>
+                    <th>@L["Warehouse"]</th>
+                    <th class="text-right">@L["Total (Bao)"]</th>
+                    <th class="text-right">@L["Total weight (Kg)"]</th>
+                    <th class="text-right">@L["Total price (VNĐ)"]</th>
+                    <th class="text-right">@L["Total cost (VNĐ)"]</th>
+                    <th class="text-right">@L["Total amount (VNĐ)"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm actions" role="group">
+                            @if (User.IsInRole("WAREHOUSE_MANAGER_ROLE"))
+                            {
+                                <template v-if="Item.Payed == false">
+                                    <button v-if="Item.Approved" class="btn btn-outline-danger" title="@L["Unlock"]" v-on:click="Lock(Item.Id, false)">
+                                        <i class="fas icon-lock"></i>
+                                    </button>
+                                    <button v-else class="btn btn-outline-danger" title="@L["Lock"]" v-on:click="Lock(Item.Id, true)">
+                                        <i class="fas icon-unlock"></i>
+                                    </button>
+                                </template>
+                            }
+                            <template v-if="Item.AllowModify">
+                                <a :href="'/warehouse/stock/export/edit/' + Item.Id" class="btn btn-outline-primary" title="@L["Edit"]">
+                                    <i class="fas icon-pencil-alt"></i>
+                                </a>
+                                <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                    <i class="far icon-trash-alt"></i>
+                                </button>
+                            </template>
+                        </div>
+                    </td>
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td class="text-center"><a :href="'/warehouse/stock/export/detail/' + Item.Id">{{ Item.Code }}</a></td>
+                    <td class="text-center">{{ Item.CreatedTime | date }}</td>
+                    <td>{{ Item.Person ? Item.Person.FullName : '' }}</td>
+                    <td>{{ Item.Staff ? Item.Staff.FullName : '' }}</td>
+                    <td>{{ Item.Warehouse ? Item.Warehouse.Title : '' }}</td>
+                    <td class="text-right">{{ Item.TotalQuantity | number }}</td>
+                    <td class="text-right">{{ Item.TotalWeight | number }}</td>
+                    <td class="text-right">{{ Item.TotalPrice | number }}</td>
+                    <td class="text-right">{{ Item.TotalCost | number }}</td>
+                    <td class="text-right">{{ Item.TotalAmount | number }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+    @Html.Partial("__ConfirmModal")
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            editModal: '#form',
+            addModal: '#form',
+            baseUrl: '/warehouse/stock/export',
+            listUrl: '/warehouse/stock/export/list',
+            saveUrl: '/warehouse/stock/export/save',
+            deleteUrl: '/warehouse/stock/export/delete',
+            formEditTitle: '@L["Edit product"]',
+            formAddTitle: '@L["Add new product"]',
+            mixins: [DSoft.Mixins.List, DSoft.Mixins.Form],
+            defaultItem: {
+                Code: null,
+                Title: null,
+                Category: null,
+                Weight: 0,
+                Discount: 0,
+                Unit: 'Bao'
+            },
+            data: function () {
+                return {
+                    Query: '',
+                    Warehouse: null,
+                    Customer: null,
+                    SaleStaff: null,
+                    Status: -1,
+                    FromDate: '',
+                    ToDate: '',
+                    Options: {
+                        Warehouse: {
+                            placeholder: '@L["Keyword..."]',
+                            key: 'Code',
+                            isAjax: true,
+                            ajax: {
+                                url: '/categories/warehouses/api/search',
+                                method: 'GET',
+                                min_length: 1,
+                                data: {}
+                            }
+                        },
+                        Customer: {
+                            placeholder: '@L["Keyword..."]',
+                            key: 'Code',
+                            text: 'FullName',
+                            isAjax: true,
+                            ajax: {
+                                url: '/categories/customers/api/search',
+                                method: 'GET',
+                                min_length: 1,
+                                data: {}
+                            }
+                        },
+                        SaleStaff: {
+                            placeholder: '@L["Keyword..."]',
+                            key: 'Code',
+                            text: 'FullName',
+                            isAjax: true,
+                            ajax: {
+                                url: '/categories/employees/api/search',
+                                method: 'GET',
+                                min_length: 1,
+                                data: {}
+                            }
+                        }
+                    }
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return {
+                        Query: this.Query,
+                        Warehouse: this.Warehouse ? this.Warehouse.Code : null,
+                        Customer: this.Customer ? this.Customer.Code : null,
+                        SaleStaff: this.SaleStaff ? this.SaleStaff.Code : null,
+                        Status: this.Status,
+                        FromDate: this.FromDate,
+                        ToDate: this.ToDate
+                    };
+                }
+            },
+            methods: {
+                Lock: function (id, lock) {
+                    Api.post({
+                        url: lock === true ? '/warehouse/stock/export/approve' :'/warehouse/stock/export/unapprove',
+                        context: this,
+                        data: { id: id },
+                        success: function (success) {
+                            if (success) {
+                                this.List();
+                            } else {
+                                // failed
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

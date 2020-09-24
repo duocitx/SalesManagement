@@ -1,0 +1,99 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{5205EBCC-17B5-4AC1-90CB-B2B65F8DD9C2}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Receipt</RootNamespace>
+    <AssemblyName>Receipt</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Bootstrap.cs" />
+    <Compile Include="Controllers\BankController.cs" />
+    <Compile Include="Controllers\CashController.cs" />
+    <Compile Include="Mappers\Converters\PersonModelConverter.cs" />
+    <Compile Include="Mappers\PersonProfile.cs" />
+    <Compile Include="Mappers\VoucherItemProfile.cs" />
+    <Compile Include="Mappers\VoucherProfile.cs" />
+    <Compile Include="Models\PersonModel.cs" />
+    <Compile Include="Models\VoucherItemModel.cs" />
+    <Compile Include="Models\VoucherModel.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\Interfaces\IReceiptService.cs" />
+    <Compile Include="Services\ReceiptService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="module.dsoft" />
+    <Content Include="Views\Bank\Index.cshtml" />
+    <Content Include="Views\Cash\Index.cshtml" />
+    <None Include="Views\Bank\Detail.cshtml" />
+    <None Include="Views\Bank\Form.cshtml" />
+    <None Include="Views\Cash\Detail.cshtml" />
+    <None Include="Views\Cash\Form.cshtml" />
+    <None Include="Web.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DSoft">
+      <Version>2020.1.11</Version>
+    </PackageReference>
+    <PackageReference Include="DSoft.Data">
+      <Version>2020.1.11</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNet.Mvc">
+      <Version>5.2.7</Version>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>12.0.1</Version>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\SalesManagement.Web.Data\SalesManagement.Web.Data.csproj">
+      <Project>{D5CDF2B2-7301-4CA4-B0E3-66332595BD5D}</Project>
+      <Name>SalesManagement.Web.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\Accounting\Accounting.csproj">
+      <Project>{DC541563-7566-4651-BB9B-B6D39403C8F3}</Project>
+      <Name>Accounting</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\People\People.csproj">
+      <Project>{4C4E1D14-7C87-4299-8DC4-8C06E93DD8C3}</Project>
+      <Name>People</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Vouchers\Vouchers.csproj">
+      <Project>{B6D30D20-2FA6-4EBA-991D-E46FE712F499}</Project>
+      <Name>Vouchers</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Journal\Journal.csproj">
+      <Project>{F59B90A1-AA72-4BED-8296-93DCBE0F3016}</Project>
+      <Name>Journal</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System.Data" />
+    <Reference Include="System.Transactions" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

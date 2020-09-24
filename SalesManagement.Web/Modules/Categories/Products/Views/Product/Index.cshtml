@@ -1,0 +1,173 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="form-inline">
+            <div class="input-group">
+                <input class="form-control input-group" v-model="Query" />
+                <span class="input-group-append">
+                    <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                        <i class="fas icon-search"></i>
+                    </button>
+                </span>
+            </div>
+            <button class="btn btn-outline-primary ml-sm-2" v-on:click="Add" title="@L["Add new"]">
+                <i class="fas icon-plus"></i>
+            </button>
+        </div>
+    </div>
+    <div id="table-responsive-sm">
+        <table class="table table-bordered table-sm table-hover">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center"></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th>@L["Code"]</th>
+                    <th>@L["Title"]</th>
+                    <th>@L["Product category"]</th>
+                    <th>@L["Unit"]</th>
+                    <th class="text-right">@L["Unit weight (Kg)"]</th>
+                    <th class="text-right">@L["Unit price (VNĐ)"]</th>
+                    <th class="text-right">@L["Sale off (VNĐ)"]</th>
+                    <th class="text-right">@L["Discount (VNĐ)"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm actions" role="group">
+                            <button class="btn btn-outline-primary" title="@L["Edit"]" v-on:Click="Edit(Index)">
+                                <i class="fas icon-pencil-alt"></i>
+                            </button>
+                            <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                <i class="far icon-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td>{{ Item.Code }}</td>
+                    <td>{{ Item.Title }}</td>
+                    <td>{{ Item.Category ? Item.Category.Title : '' }}</td>
+                    <td>{{ Item.Unit }}</td>
+                    <td class="text-right">{{ Item.Weight | number }}</td>
+                    <td class="text-right">{{ Item.UnitPrice | number }}</td>
+                    <td class="text-right">{{ Item.SaleOff | number }}</td>
+                    <td class="text-right">{{ Item.Discount | number }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+    @Html.Partial("__ConfirmModal")
+    <div class="modal fade" id="form" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">{{ FormTitle }}</h4>
+                    <button type="button" class="close" data-dismiss="modal" v-on:click="Close" aria-label="@L["Close"]">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>@L["Code"]</label>
+                        <input name="Code" type="text" v-model="Item.Code" class="form-control" v-bind:class="{'is-invalid': errors.has('Code')}" />
+                        <div class="invalid-feedback">
+                            {{ errors.first('Code') }}
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Title"]</label>
+                        <input type="text" v-model="Item.Title" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Product category"]</label>
+                        <dsoft-select v-model="Item.Category"
+                                      :options="Category.Options"
+                                      :required="true"></dsoft-select>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Unit weight (Kg)"]</label>
+                        <dsoft-input-number v-model="Item.Weight"></dsoft-input-number>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Unit"]</label>
+                        <input type="text" v-model="Item.Unit" class="form-control" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Unit price (VNĐ)"]</label>
+                        <dsoft-input-number v-model="Item.UnitPrice"></dsoft-input-number>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Sale off (VNĐ)"]</label>
+                        <dsoft-input-number v-model="Item.SaleOff"></dsoft-input-number>
+                    </div>
+                    <div class="form-group">
+                        <label>@L["Discount (VNĐ)"]</label>
+                        <dsoft-input-number v-model="Item.Discount"></dsoft-input-number>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">@L["Save changes"]</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal" v-on:click="Close">@L["Close"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            editModal: '#form',
+            addModal: '#form',
+            baseUrl: '/categories/products/product',
+            listUrl: '/categories/products/product/list',
+            deleteUrl: '/categories/products/product/delete',
+            saveUrl: '/categories/products/product/save',
+            formEditTitle: '@L["Edit product"]',
+            formAddTitle: '@L["Add new product"]',
+            mixins: [DSoft.Mixins.List, DSoft.Mixins.Form],
+            defaultItem: {
+                Code: null,
+                Title: null,
+                Category: null,
+                Weight: 0,
+                Discount: 0,
+                SaleOff: 0,
+                Unit: 'Bao'
+            },
+            data: function () {
+                return {
+                    Query: '',
+                    Category: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            ajax: {
+                                url: '/categories/products/category/search',
+                                method: 'GET',
+                                data: {}
+                            }
+                        }
+                    }
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return { Query: this.Query };
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

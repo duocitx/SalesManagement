@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Journal",
+  "Code": "Journal",
+  "Category": "Accounting",
+  "Weight": 0,
+  "Version": "2018.11.8.1",
+  "Description": "Journal",
+  "Dependencies": [ "People", "Vouchers" ]
+}

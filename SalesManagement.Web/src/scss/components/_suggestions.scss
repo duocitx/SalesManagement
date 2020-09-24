@@ -1,0 +1,18 @@
+﻿.suggestions
+{
+    position: relative;
+
+    .list-group
+    {
+        position: absolute;
+        z-index: 10;
+        left: 0;
+        right: 0;
+    }
+
+    .form-control .close,
+    .form-control input
+    {
+        outline: none;
+    }
+}

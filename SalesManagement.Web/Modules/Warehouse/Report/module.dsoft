@@ -1,0 +1,10 @@
+﻿{
+  "Name": "Warehouse Report",
+  "Code": "WarehouseReport",
+  "Prefix": "Warehouse-Report",
+  "Category": "Warehouse",
+  "Weight": 0,
+  "Version": "2019.12.29.1",
+  "Description": "Warehouse Report",
+  "Dependencies": [ "Address", "People", "Products", "Stock", "Voucher", "Warehouses" ]
+}

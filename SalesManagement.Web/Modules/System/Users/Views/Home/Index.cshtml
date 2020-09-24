@@ -1,0 +1,190 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="form-inline">
+            <div class="input-group">
+                <input class="form-control input-group" v-model="Query" />
+                <span class="input-group-append">
+                    <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                        <i class="fas icon-search"></i>
+                    </button>
+                </span>
+            </div>
+            <a href="/system/users/add" class="btn btn-outline-primary ml-sm-2" title="@L["Add new"]">
+                <i class="fas icon-plus"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-hover">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+                <col width="100" />
+                <col width="400" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center"></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th>@L["User information"]</th>
+                    <th>@L["User name"]</th>
+                    <th>@L["Groups"]</th>
+                    <th class="text-center">@L["Activated"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm actions" role="group">
+                            @if (User.IsInGroup("SYSTEM") || User.IsInRole("USER_CHANGE_PASSWORD_ROLE"))
+                            {
+                                <button class="btn btn-outline-info" title="@L["Change password"]" v-on:click="ShowChangePasswordModal(Index)">
+                                    <i class="fas icon-key"></i>
+                                </button>
+                            }
+                            @if (User.IsInGroup("SYSTEM") || User.IsInRole("USER_MANAGER_ROLE"))
+                            {
+                                <a :href="'/system/users/edit?id=' + Item.Id" class="btn btn-outline-primary" title="@L["Edit"]">
+                                    <i class="fas icon-pencil-alt"></i>
+                                </a>
+                                <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                    <i class="far icon-trash-alt"></i>
+                                </button>
+                            }
+                        </div>
+                    </td>
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="p-0 img-avatar" :style="'background-image: url(\'/assets/avatars/' + Item.Id + '.png\'), url(\'/assets/avatars/0.png\');width:45px;height:45px'"></div>
+                            <dl class="row flex-fill m-0 pl-2 small">
+                                <dt class="col-sm-4">@L["Full name"]</dt>
+                                <dd class="col-sm-8 mb-0">{{ Item.FirstName }} {{ Item.LastName }}</dd>
+                                <dt class="col-sm-4">@L["Birthday"]</dt>
+                                <dd class="col-sm-8 mb-0">{{ Item.Birthday | date }}</dd>
+                                <dt class="col-sm-4">@L["Position"]</dt>
+                                <dd class="col-sm-8 mb-0">{{ Item.Position }}</dd>
+                                <dt class="col-sm-4">@L["Email"]</dt>
+                                <dd class="col-sm-8 mb-0">{{ Item.Email }}</dd>
+                                <dt class="col-sm-4">@L["Mobile"]</dt>
+                                <dd class="col-sm-8 mb-0">{{ Item.Mobile }}</dd>
+                            </dl>
+                        </div>
+                    </td>
+                    <td><a :href="'/system/users/detail?id=' + Item.Id">{{ Item.UserName }}</a></td>
+                    <td>
+                        <span v-for="Group in Item.Groups" class="ml-2">{{ Group.Name }}</span>
+                    </td>
+                    <td class="text-center">
+                        <span v-if="Item.Activated" class="badge badge-success">@L["Yes"]</span>
+                        <span v-else class="badge badge-danger">@L["No"]</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+
+    @Html.Partial("__ConfirmModal")
+
+    <div class="modal fade" id="change-password-modal" tabindex="-1" role="dialog" aria-labelledby="changePasswordModal" aria-hidden="true">
+        <div class="modal-dialog modal-danger" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">@L["Change password"]</h4>
+                    <button type="button" class="close" aria-label="@L["Close"]" v-on:click="ClosePasswordModal">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-danger" v-text="ChangePasswordMessage"></div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>@L["Password"]</label>
+                            <input v-model="ChangePasswordModel.Password" type="password" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>@L["Confirm password"]</label>
+                            <input v-model="ChangePasswordModel.ConfirmPassword" type="password" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" v-on:click="ClosePasswordModal">@L["Close"]</button>
+                    <button type="button" class="btn btn-danger" v-on:click="ChangePassword">@L["Change password"]</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/system/users',
+            listUrl: '/system/users/api/list',
+            deleteUrl: '/system/users/api/delete',
+            mixins: [DSoft.Mixins.List],
+            data: function () {
+                return {
+                    Query: '',
+                    ChangePasswordModel: {
+                        Id: 0,
+                        Password: '',
+                        ConfirmPassword: ''
+                    },
+                    ChangePasswordMessage: ''
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return { Query: this.Query };
+                }
+            },
+            methods: {
+                ChangePassword: function () {
+                    Api.post({
+                        url: '/system/users/api/resetpassword',
+                        context: this,
+                        data: this.ChangePasswordModel,
+                        success: function (data) {
+                            if (data.Success) {
+                                this.ChangePasswordModel.Id = 0;
+                                this.ChangePasswordModel.Password = '';
+                                this.ChangePasswordModel.ConfirmPassword = '';
+                                this.ChangePasswordMessage = '';
+                                this.ClosePasswordModal();
+                                mainApp.ShowMessage('', data.Message);
+                            }
+                            this.ChangePasswordMessage = data.Message;
+                        }
+                    });
+                },
+                ShowChangePasswordModal: function (index) {
+                    if (index >= 0 && index < this.Items.length) {
+                        this.ChangePasswordModel.Id = this.Items[index].Id;
+                    } else {
+                        this.ChangePasswordModel.Id = 0;
+                    }
+                    $('#change-password-modal').modal('show');
+                },
+                ClosePasswordModal: function () {
+                    $('#change-password-modal').modal('hide');
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

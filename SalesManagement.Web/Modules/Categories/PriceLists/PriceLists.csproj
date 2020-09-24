@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{2C6B8423-A19A-4FA1-B064-17AACE38EE76}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>PriceLists</RootNamespace>
+    <AssemblyName>PriceLists</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Transactions" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Boostrap.cs" />
+    <Compile Include="Controllers\AddController.cs" />
+    <Compile Include="Controllers\ApiController.cs" />
+    <Compile Include="Controllers\DetailController.cs" />
+    <Compile Include="Controllers\EditController.cs" />
+    <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Entities\Configurations\PriceListsConfiguration.cs" />
+    <Compile Include="Entities\Configurations\PriceListsItemConfiguration.cs" />
+    <Compile Include="Entities\PriceLists.cs" />
+    <Compile Include="Entities\PriceListsItem.cs" />
+    <Compile Include="Mappers\CustomerProfile.cs" />
+    <Compile Include="Mappers\PriceListsItemProfile.cs" />
+    <Compile Include="Mappers\PriceListsProfile.cs" />
+    <Compile Include="Mappers\Converters\ProductModelConverter.cs" />
+    <Compile Include="Models\CustomerModel.cs" />
+    <Compile Include="Models\PriceListsItemModel.cs" />
+    <Compile Include="Models\PriceListsModel.cs" />
+    <Compile Include="Models\ViewModels\PriceListsSearchModel.cs" />
+    <Compile Include="Models\ViewModels\PriceListsViewModel.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Roles\PriceListsRole.cs" />
+    <Compile Include="Services\Interfaces\IPriceListsService.cs" />
+    <Compile Include="Services\PriceListsService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DSoft">
+      <Version>2020.1.11</Version>
+    </PackageReference>
+    <PackageReference Include="DSoft.Data">
+      <Version>2020.1.11</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNet.Mvc">
+      <Version>5.2.7</Version>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\SalesManagement.Web.Data\SalesManagement.Web.Data.csproj">
+      <Project>{d5cdf2b2-7301-4ca4-b0e3-66332595bd5d}</Project>
+      <Name>SalesManagement.Web.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\People\People.csproj">
+      <Project>{4c4e1d14-7c87-4299-8dc4-8c06e93dd8c3}</Project>
+      <Name>People</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Products\Products.csproj">
+      <Project>{8ff8ddc7-6a82-4c03-a0bc-89ff3c598f72}</Project>
+      <Name>Products</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="module.dsoft" />
+    <None Include="Views\Detail.cshtml" />
+    <None Include="Views\Form.cshtml" />
+    <None Include="Views\Index.cshtml" />
+    <None Include="Web.config" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

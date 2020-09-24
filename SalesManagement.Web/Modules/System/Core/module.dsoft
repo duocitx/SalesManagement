@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Core",
+  "Code": "Core",
+  "Category": "System",
+  "Weight": -1000,
+  "Version": "2018.9.2.1",
+  "Description": "Core system",
+  "Dependencies": []
+}

@@ -1,0 +1,96 @@
+﻿<div id="app" class="animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Created time"] <span class="required">*</span></label>
+                <dsoft-datetime-picker type="text" name="Created time" class="form-control" v-model="Item.CreatedTime"
+                                       v-validate="'required|max:100'"
+                                       v-bind:class="{'is-invalid': errors.has('Created time')}"
+                                       :config="CreatedTimeOptions"></dsoft-datetime-picker>
+                <div class="invalid-feedback">
+                    {{ errors.first('Created time') }}
+                </div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["From account"] <span class="required">*</span></label>
+                <select v-model="Item.CreditAccountCode" class="form-control">
+                    <optgroup label="Tiền mặt">
+                        <option v-for="CashAccount in CashAccounts" v-bind:key="CashAccount.Code" v-bind:value="CashAccount.Code">{{ CashAccount.Code }} - {{ CashAccount.Title }}</option>
+                    </optgroup>
+                    <optgroup label="Tiền gửi Ngân hàng">
+                        <option v-for="BankAccount in BankAccounts" v-bind:key="BankAccount.Code" v-bind:value="BankAccount.Code">{{ BankAccount.Code }} - {{ BankAccount.Title }}</option>
+                    </optgroup>
+                </select>
+            </div>
+            <div class="form-group col-md-6">
+                <label>@L["To account"] <span class="required">*</span></label>
+                <select v-model="Item.DebtAccountCode" class="form-control">
+                    <optgroup label="Tiền mặt">
+                        <option v-for="CashAccount in CashAccounts" v-bind:key="CashAccount.Code" v-bind:value="CashAccount.Code">{{ CashAccount.Code }} - {{ CashAccount.Title }}</option>
+                    </optgroup>
+                    <optgroup label="Tiền gửi Ngân hàng">
+                        <option v-for="BankAccount in BankAccounts" v-bind:key="BankAccount.Code" v-bind:value="BankAccount.Code">{{ BankAccount.Code }} - {{ BankAccount.Title }}</option>
+                    </optgroup>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>@L["Note"]</label>
+            <input type="text" name="Note" class="form-control" v-model="Item.Note"
+                   v-validate="'max:500'"
+                   v-bind:class="{'is-invalid': errors.has('Note')}" />
+            <div class="invalid-feedback">
+                {{ errors.first('Note') }}
+            </div>
+        </div>
+        <div class="form-row mb-3">
+            <div class="col-md-6">
+                <label>@L["Amount (VNĐ)"]</label>
+                <dsoft-input-number v-model="Item.TotalAmount"></dsoft-input-number>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+            <i class="fas icon-save"></i>
+            @L["Save"]
+        </button>
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="SaveAndNew">
+            <i class="fas icon-save"></i>
+            @L["Save & New"]
+        </button>
+        <a href="/accounting/transfermoney" class="btn btn-danger">
+            <i class="fas icon-ban"></i>
+            @L["Close"]
+        </a>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/accounting/transfermoney',
+            saveUrl: '/accounting/transfermoney/home/save',
+            addUrl: '/accounting/transfermoney/home/add',
+            mixins: [DSoft.Mixins.Form],
+            data: function () {
+                return {
+                    Item: @Json(Model),
+                    BankAccounts: @Json(ViewBag.BankAccounts),                    
+                    CashAccounts: @Json(ViewBag.CashAccounts),
+                    CreatedTimeOptions: {
+                        format: 'DD/MM/YYYY',
+                        locale: 'vi-VN'
+                    }
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

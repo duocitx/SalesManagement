@@ -1,0 +1,234 @@
+﻿@using System.Linq
+@using DSoft.Web.Mvc
+@using DSoft.Web.Mvc.ViewModels
+
+<!DOCTYPE html>
+<html lang="@Culture">
+<head>
+    <title>@Title.Concat(L["Sales management system"], " | ")</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <link rel="apple-touch-icon" sizes="57x57" href="/icons/apple-icon-57x57.png" />
+    <link rel="apple-touch-icon" sizes="60x60" href="/icons/apple-icon-60x60.png" />
+    <link rel="apple-touch-icon" sizes="72x72" href="/icons/apple-icon-72x72.png" />
+    <link rel="apple-touch-icon" sizes="76x76" href="/icons/apple-icon-76x76.png" />
+    <link rel="apple-touch-icon" sizes="114x114" href="/icons/apple-icon-114x114.png" />
+    <link rel="apple-touch-icon" sizes="120x120" href="/icons/apple-icon-120x120.png" />
+    <link rel="apple-touch-icon" sizes="144x144" href="/icons/apple-icon-144x144.png" />
+    <link rel="apple-touch-icon" sizes="152x152" href="/icons/apple-icon-152x152.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-icon-180x180.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/android-icon-192x192.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/icons/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="msapplication-TileColor" content="#ffffff" />
+    <meta name="msapplication-TileImage" content="/icons/ms-icon-144x144.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <link href="~/assets/css/core.min.css?v=2019.8.1.1" rel="stylesheet" type="text/css" />
+    <link href="~/assets/css/admin.min.css?v=2019.7.28.1" rel="stylesheet" type="text/css" />
+    @RenderSection("Styles", false)
+</head>
+<body class="header-fixed sidebar-fixed footer-fixed sidebar-minimized brand-minimized">
+    <div class="app">
+        <div id="mainApp">
+            <header class="app-header navbar">
+                <button type="button" class="navbar-toggler mobile-sidebar-toggler d-lg-none">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="h-100 position-relative col-auto col-lg-2 p-0 flex-grow-1 d-none d-sm-flex">
+                    <a href="#" class="navbar-brand" target="_self"></a>
+                </div>
+                <ul class="nav navbar-nav ml-auto">
+                    @if (DSoft.Globalization.CultureHelper.Languages.Keys.Count > 1)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link" data-toggle="dropdown" href="#" role="button">
+                                <span class="flag @Culture.Substring(3, 2).ToLower()"></span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                @foreach (var culture in DSoft.Globalization.CultureHelper.Languages)
+                                {
+                                    <a href="javascript: change_language('@culture.Key')" class="dropdown-item">
+                                        <span name="langue" value="@culture.Key">
+                                            <span class="flag @culture.Key.Substring(3, 2).ToLower()"></span> @culture.Value
+                                        </span>
+                                    </a>
+                                }
+                            </div>
+                        </li>
+                    }
+                    <li class="nav-item dropdown">
+                        <a class="nav-link" data-toggle="dropdown" href="#" role="button">
+                            <i class="far icon-bell"></i>
+                            <span class="badge badge-pill badge-danger" v-show="Notices.length">{{ Notices.length }}</span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" v-show="Notices.length">
+                            <div class="dropdown-header text-center">
+                                <strong>{{ 'You have {0} notifications' | translate(Notices.length) }}</strong>
+                            </div>
+                            <a class="dropdown-item" href="#" v-for="notice in Notices">
+                                <i class="fas icon-user-friends text-success"></i>
+                                {{ notice.Message }}
+                            </a>
+                        </div>
+                    </li>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+                                <div class="row m-0 p-0" style="width: 160px">
+                                    <div class="col-4 p-0 img-avatar" style="background-image: url('/assets/avatars/@(User.Identity.Id).png?v=@DateTime.Now.Ticks'), url('/assets/avatars/0.png');"></div>
+                                    <div class="col-8 pl-1 pr-1 text-left">
+                                        <h5 class="m-0">@User.Identity.LastName</h5>
+                                        <span class="small text-muted">@User.Identity.Position</span>
+                                    </div>
+                                </div>
+                            </a>
+                            <form action="/account/signout" method="post" class="dropdown-menu dropdown-menu-right">
+                                <input type="hidden" name="r" value="@Request.Url" />
+                                <div class="dropdown-header text-center">
+                                    <strong>@L["Configuration"]</strong>
+                                </div>
+                                <a class="dropdown-item" href="/account/profile"><i class="fas icon-user"></i> @L["Profile"]</a>
+                                <a class="dropdown-item" href="/account/changepassword"><i class="fas icon-key"></i> @L["Change password"]</a>
+                                <a class="dropdown-item" href="/account/setting"><i class="fas icon-cogs"></i> @L["Setting"]</a>
+                                <div class="divider"></div>
+                                <button type="submit" class="dropdown-item"><i class="fas icon-sign-out-alt"></i> @L["Sign out"]</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </header>
+            <div class="modal" id="login-modal" tabindex="-1" role="dialog" aria-labelledby="loginModal" aria-hidden="true">
+                <div class="modal-dialog" role="document">
+                    <div class="modal-content">
+                        <div class="modal-body">
+                            @Html.Partial("__LoginModal")
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal" id="message-modal" tabindex="-1" role="dialog" aria-labelledby="messageModal" aria-hidden="true">
+                <div class="modal-dialog" role="document" v-bind:class="[NoticeModalType]">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4 class="modal-title">{{ Notice.Title | translate }}</h4>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="@L["Close"]">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body" v-html="Notice.Message"></div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn" v-bind:class="[NoticeButtonType]" data-dismiss="modal">@L["Close"]</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="app-body">
+            <div class="sidebar">
+                <div></div>
+                <div></div>
+                <nav class="sidebar-nav">
+                    <div slot="header"></div>
+                    <ul class="nav">
+                        @foreach (MenuViewModel menu in Menu)
+                        {
+                            @MenuHelper.Display(menu)
+                        }
+                    </ul>
+                </nav>
+                <div></div>
+                <button type="button" class="sidebar-minimizer"></button>
+            </div>
+            <main class="main">
+                <div class="card mb-0 b-a-0">
+                    <div class="card-body">
+                        <div class="container-fluid p-0">
+                            @if (HideTitle == null || HideTitle == false)
+                            {
+                                <div class="row mb-2">
+                                    <div class="col-12 col-sm-5" id="app-title">
+                                        <h3 class="card-title mb-0">@PageTitle</h3>
+                                        <div class="small text-muted">
+                                            <dsoft-clock :value="now"></dsoft-clock>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-7 clearfix">
+                                        @if (Breadcrumbs.Count > 0)
+                                        {
+                                            <ol class="pb-0 mb-0 pl-0 breadcrumb d-none d-sm-flex float-right align-middle">
+                                                <li class="breadcrumb-item">
+                                                    <a href="@(Breadcrumbs.First().Anchor)"><i class="fas icon-home"></i> @(Breadcrumbs.First().Title)</a>
+                                                </li>
+                                                @for (int i = 1, n = Breadcrumbs.Count - 1; i < n; i++)
+                                                {
+                                                    <li class="breadcrumb-item">
+                                                        <a href="@(Breadcrumbs[i].Anchor)">@(Breadcrumbs[i].Title)</a>
+                                                    </li>
+                                                }
+                                                @if (Breadcrumbs.Count > 1)
+                                                {
+                                                    <li class="breadcrumb-item">
+                                                        <span class="active">@(Breadcrumbs.Last().Title)</span>
+                                                    </li>
+                                                }
+                                            </ol>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                            <div class="row">
+                                <div class="col-12">@RenderBody()</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <div class="app-footer">
+            <span class="d-none d-md-inline-block"><a href="#">@PageTitle</a> &copy; 2018 @L["Sales management system"].</span>
+            <span class="ml-0 ml-md-auto">@Html.Raw(L["Developed by {0}", "<a href='mailto:huuduocnguyen@outlook.com'>Huu Duoc Nguyen</a>"])</span>
+        </div>
+    </div>
+    <script src="~/assets/js/vendor/moment.js"></script>
+    <script src="~/assets/js/vendor/jquery.js"></script>
+    <script src="~/assets/js/vendor/popper.js"></script>
+    <script src="~/assets/js/vendor/bootstrap.js"></script>
+    <script src="~/assets/js/vendor/bootstrap-datetimepicker.js"></script>
+    <script src="~/assets/js/vendor/vue.js"></script>
+    <script src="~/assets/js/main.js?v=2019.12.29"></script>
+    <script type="text/javascript">
+        var clock = false;
+        @if (HideTitle == null || HideTitle == false)
+        {
+            @Html.Raw(@"clock = {element: '#app-title', now: '" + DateTime.Now.ToString("o") + "'};");
+        }
+        var mainApp = createApplication({
+            element: '#mainApp',
+            user: '@(User.Identity.Name)',
+            message: {
+                modal: '#message-modal'
+            },
+            login: {
+                button: '#btnSubmit',
+                modal: '#login-modal',
+                url: '/account/signin'
+            },
+            production: false,
+            clock: clock
+        });
+        function change_language(language) {
+            $.post('/changelanguage', {
+                lang: language,
+                url: window.location.href
+            }, function (r) {
+                window.location.reload();
+            });
+        }
+    </script>
+    @RenderSection("Scripts", false)
+</body>
+</html>

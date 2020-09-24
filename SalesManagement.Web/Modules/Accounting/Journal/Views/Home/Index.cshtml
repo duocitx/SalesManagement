@@ -1,0 +1,145 @@
+﻿<div id="app">
+    <div class="row mb-1">
+        <div class="form-group col-12 col-sm-6 col-md-4">
+            <label>@L["Voucher code"]</label>
+            <input class="form-control" v-model="Filter.Voucher" />
+        </div>
+        <div class="form-group col-12 col-sm-6 col-md-4">
+            <label>@L["Object"]</label>
+            <dsoft-select v-model="Filter.Person" :options="Options.People"></dsoft-select>
+        </div>
+        <div class="form-group col-12 col-sm-6 col-md-4">
+            <label>@L["Accounting's account"]</label>
+            <dsoft-select v-model="Filter.Account" :options="Options.Accounts"></dsoft-select>
+        </div>
+        <div class="form-group col-12 col-sm-6 col-md-4">
+            <label>@L["From date"]</label>
+            <dsoft-datetime-picker v-model="Filter.From" v-bind:config="DateOptions"></dsoft-datetime-picker>
+        </div>
+        <div class="form-group col-12 col-sm-6 col-md-4">
+            <label>@L["To date"]</label>
+            <dsoft-datetime-picker v-model="Filter.To" v-bind:config="DateOptions"></dsoft-datetime-picker>
+        </div>
+        <div class="col-12 col-sm-6 col-md-4 align-self-end mb-3">
+            <button class="btn btn-outline-primary" title="@L["Search"]" v-on:click="Search">
+                <i class="fas icon-search"></i>
+            </button>
+        </div>
+    </div>
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-hover">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center">@L["Order"]</th>
+                    <th class="text-center">@L["Voucher code"]</th>
+                    <th class="text-center">@L["Voucher time"]</th>
+                    <th>@L["Object"]</th>
+                    <th>@L["Account code"]</th>
+                    <th>@L["Corresponding account code"]</th>
+                    <th class="text-right">@L["Credit (VNĐ)"]</th>
+                    <th class="text-right">@L["Debt (VNĐ)"]</th>
+                    <th>@L["Note"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th class="text-center" colspan="6">@L["Summary"]</th>
+                    <td class="text-right">{{ Credit | number }}</td>
+                    <td class="text-right">{{ Debt | number }}</td>
+                    <td class="text-right">
+                        <span v-if="Filter.Account">
+                            <span v-if="Filter.Account.Id.startsWith('111') || Filter.Account.Id.startsWith('112') || Filter.Account.Id === '131'"
+                                  :class="{'text-green': Debt > Credit, 'text-red': Debt < Credit}">{{ (Debt - Credit) | number }}</span>
+                            <span v-if="Filter.Account.Id === '331'"
+                                  :class="{'text-green': Debt > Credit, 'text-red': Debt < Credit}">{{ (Credit - Debt) | number }}</span>
+                        </span>
+                    </td>
+                </tr>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td class="text-center">
+                        <a v-if="Item.VoucherType === 4" :href="'/accounting/payment/cash/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <a v-else-if="Item.VoucherType === 6" :href="'/accounting/payment/bank/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <a v-else-if="Item.VoucherType === 3" :href="'/accounting/receipt/cash/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <a v-else-if="Item.VoucherType === 5" :href="'/accounting/receipt/bank/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <a v-else-if="Item.VoucherType === 1" :href="'/warehouse/vouchers/import/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <a v-else-if="Item.VoucherType === 2" :href="'/warehouse/vouchers/export/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <a v-else-if="Item.VoucherType === 7" :href="'/accounting/transfermoney/home/detailbycode/' + Item.VoucherCode" target="_blank">{{ Item.VoucherCode }}</a>
+                        <span v-else>{{ Item.VoucherCode }}</span>
+                    </td>
+                    <td class="text-center">{{ Item.VoucherTime | date }}</td>
+                    <td>{{ Item.Person ? Item.Person.FullName : '' }}</td>
+                    <td>{{ Item.AccountCode }}</td>
+                    <td>{{ Item.CorrespondingAccountCode }}</td>
+                    <td class="text-right">{{ Item.Credit | number }}</td>
+                    <td class="text-right">{{ Item.Debt | number }}</td>
+                    <td>{{ Item.Note }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            mixins: [DSoft.Mixins.List],
+            data: function () {
+                return {
+                    Credit: 0,
+                    Debt: 0,
+                    Filter: {
+                        Voucher: '',
+                        Account: null,
+                        Person: null,
+                        From: '',
+                        To: ''
+                    },
+                    Options: {
+                        People: {
+                            items: @Json(ViewBag.People),
+                        },
+                        Accounts: {
+                            items: @Json(ViewBag.Accounts),
+                        }
+                    },
+                    DateOptions: {
+                        format: 'DD/MM/YYYY HH:mm:ss',
+                        locale: 'vi-VN'
+                    }
+                }
+            },
+            methods: {
+                List: function () {
+                    var filters = {
+                        Voucher: this.Filter.Voucher,
+                        Account: this.Filter.Account ? this.Filter.Account.Id : '',
+                        Person: this.Filter.Person ? this.Filter.Person.Id : '',
+                        From: this.Filter.From,
+                        To: this.Filter.To,
+                        PageIndex: 0,
+                        PageSize: 0
+                    };
+                    Api.post({
+                        url: '/accounting/journal/api/search',
+                        context: this,
+                        data: filters,
+                        success: function (data) {
+                            this.Items = data.Items || [];
+                            this.Debt = data.Debt;
+                            this.Credit = data.Credit;
+                        }
+                    });
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

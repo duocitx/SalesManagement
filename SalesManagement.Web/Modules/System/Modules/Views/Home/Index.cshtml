@@ -1,0 +1,100 @@
+﻿<div id="app">
+    <div class="card" v-for="group in groups">
+        <div class="card-header">
+            <h3 class="card-title">{{ group.Title | translate }}</h3>
+        </div>
+        <div class="card-body">
+            <div class="list-group">
+                <div v-for="module in group.Modules" class="list-group-item list-group-item-action flex-column align-items-start" @@contextmenu.prevent="OnContextMenu($event, $refs.ctx, module)">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1 card-title">{{ module.Name | translate }} - <small>{{ module.Version }}</small></h5>
+                        <div v-if="!module.System" class="form-group mb-0">
+                            <dsoft-switch d-type="label" v-model="module.Enabled" v-on:toggle="checked => Change(checked, module)"></dsoft-switch>
+                        </div>
+                    </div>
+                    <p class="mb-1 card-text">{{ module.Description | translate }}</p>
+                    <p class="mb-0 card-text">
+                        <small>Dependencies: <span v-for="dependency in module.Dependencies" v-bind:class="{'text-red': !dependency.Enabled, 'text-green': dependency.Enabled}" class="dependency">{{ dependency.Name | translate }}</span></small>
+                    </p>
+                    <p class="mb-0 card-text">
+                        <small>Required by: <span v-for="dependency in module.RequiredBy" v-bind:class="{'text-red': !dependency.Enabled, 'text-green': dependency.Enabled}" class="dependency">{{ dependency.Name | translate }}</span></small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <dsoft-context-menu ref="ctx" v-on:context-open="OnMenuOpen" v-on:context-cancel="OnMenuCancel">
+        <div class="context-header">{{module.Name | translate}}</div>
+        <div class="context-divider"></div>
+        <a class="context-item" v-on:click="Update($event, module)">@L["Update"]</a>
+        <a class="context-item" v-if="!module.System" v-on:click="Uninstall($event, module)">@L["Uninstall"]</a>
+    </dsoft-context-menu>
+</div>
+
+@section styles {
+    <style type="text/css">
+        .dependency:after
+        {
+            content: ', ';
+            color: #000
+        }
+
+        .dependency:last-child:after
+        {
+            content: '';
+        }
+    </style>
+}
+
+@section scripts
+{
+    <script type="text/javascript">
+        new Vue({
+            el: '#app',
+            //mixins: [mixin.form],
+            data: {
+                age: 23,
+                groups: [],
+                module: { Name: '', IsNull: true }
+            },
+            mounted: function () {
+                var self = this;
+                $.get('/system/modules/api/list', function (response) {
+                    self.groups = response;
+                }, 'json');
+            },
+            methods: {
+                Change: function (checked, module) {
+                    $.post('/system/modules/api/change', { module: module.Code, enabled: checked }, function (response) {
+                        window.location.reload();
+                    }, 'json');
+                },
+                OnContextMenu: function (event, ctx, module) {
+                    ctx.open(event, module);
+                },
+                OnMenuOpen: function (locals) {
+                    this.module = locals;
+                },
+                OnMenuCancel: function () {
+                    this.module = { Name: '', IsNull: true };
+                },
+                Update: function (event, module) {
+                    if (module.IsNull) {
+                        return;
+                    }
+                    $.post('/system/modules/api/update', { module: module.Code }, function (response) {
+                        window.location.reload();
+                    }, 'json');
+                },
+                Uninstall: function (event, module) {
+                    if (module.IsNull) {
+                        return;
+                    }
+                    $.post('/system/modules/api/uninstall', { module: module.Code }, function (response) {
+                        window.location.reload();
+                    }, 'json');
+                }
+            }
+        });
+    </script>
+}

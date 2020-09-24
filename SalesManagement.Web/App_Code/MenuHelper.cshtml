@@ -1,0 +1,41 @@
+﻿@using DSoft.Web.Mvc.ViewModels
+@using DSoft.Web.Mvc
+@using System.Web.Mvc
+
+@helper Display(MenuViewModel menu)
+{
+    if (menu.Children.Count > 0)
+    {
+        if (menu.Title.IsNullOrEmpty())
+        {
+            foreach (var child in menu.Children)
+            {
+                @Display(child)
+            }
+        }
+        else if (menu.Hidden == false)
+        {
+            var open = menu.Active ? "open" : "";
+            <li class="nav-item @open nav-dropdown">
+                <a class="nav-link nav-dropdown-toggle" href="@menu.Anchor">
+                    <i class="@(menu.Icon)"></i> @menu.Title
+                </a>
+                <ul class="nav-dropdown-items">
+                    @foreach (var child in menu.Children)
+                    {
+                        @Display(child)
+                    }
+                </ul>
+            </li>
+        }
+    }
+    else if (false == menu.Title.IsNullOrEmpty() && menu.Hidden == false)
+    {
+        var active = menu.Active ? "active" : "";
+        <li class="nav-item">
+            <a href="@menu.Anchor" target="@menu.Target" class="nav-link @active">
+                <i class="far @(menu.Icon)"></i> @menu.Title
+            </a>
+        </li>
+    }
+}

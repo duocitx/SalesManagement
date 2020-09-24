@@ -1,0 +1,19 @@
+﻿@model DSoft.Web.Mvc.ViewModels.ErrorViewModel
+
+@{
+    Layout = null;
+    var exception = @Model.Exception;
+}
+
+@Model.Message
+@if (Request.IsLocal)
+{
+    <pre>
+@while(exception != null)
+{
+    @exception
+
+    exception = exception.InnerException;
+}
+    </pre>
+}

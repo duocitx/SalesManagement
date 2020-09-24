@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Customers",
+  "Code": "Customers",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2018.10.29.1",
+  "Description": "Customers",
+  "Dependencies": [ "People", "Address" ]
+}

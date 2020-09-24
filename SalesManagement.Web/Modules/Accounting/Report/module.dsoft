@@ -1,0 +1,10 @@
+﻿{
+  "Name": "Accounting report",
+  "Code": "AccountingReport",
+  "Prefix": "Accounting-Report",
+  "Weight": 0,
+  "Category": "Accounting",
+  "Version": "2019.04.06.1",
+  "Description": "Accounting report",
+  "Dependencies": []
+}

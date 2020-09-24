@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Warehouses",
+  "Code": "Warehouses",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2018.11.1.1",
+  "Description": "Warehouses",
+  "Dependencies": [ "Address" ]
+}

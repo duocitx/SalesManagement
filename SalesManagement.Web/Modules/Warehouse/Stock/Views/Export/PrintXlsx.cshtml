@@ -1,0 +1,199 @@
+﻿@using DSoft
+
+@model Stock.Models.VoucherExportModel
+
+@section styles {
+    <style type="text/css">
+            @DSoft.Excel.ExcelStyles.Default
+    </style>
+    <style type="text/css">
+        .italic { font-style: italic; }
+    </style>
+}
+
+<table class="table" style="table-layout:fixed" is-protected="true">
+    <colgroup>
+        <col style="width: 9pt" />
+        <col style="width: 20pt" />
+        <col style="width: 50pt" />
+        <col style="width: 10pt" />
+        <col style="width: 11pt" />
+        <col style="width: 11pt" />
+        <col style="width: 15pt" />
+        <col style="width: 18pt" />
+        <col style="width: 22pt" />
+    </colgroup>
+    <tr>
+        <td cell="A1:I1" colspan="9" class="cell"><img src="@Model.Barcode" style="height:5px" /></td>
+    </tr>
+    <tr>
+        <td cell="A2:B6" rowspan="5" colspan="2" class="cell align-left vertical-center" is-image="true">
+            <img src="data:image/png;base64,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" style="width:100%" />
+        </td>
+        <td cell="C2:H2" colspan="6" class="cell align-center vertical-center bold h2">@Html.Raw(Model.Company.Name)</td>
+        <td cell="I2:I6" rowspan="5" class="cell align-right vertical-center" is-image="true">
+        </td>
+    </tr>
+    <tr>
+        <td cell="C3:H3" colspan="6" class="align-center vertical-center bold" style="font-size:10pt"></td>
+    </tr>
+    <tr>
+        <td cell="C4:H4" colspan="6" class="cell align-center vertical-center bold" style="font-size:10pt">@L["Address: {0}", Model.Warehouse.Address]</td>
+    </tr>
+    <tr>
+        <td cell="C5:H5" colspan="6" class="cell align-center vertical-center bold" style="font-size:10pt">@L["Mobile: {0}", Model.Company.Mobile]</td>
+    </tr>
+    <tr>
+        <td cell="C6:H6" colspan="6" class="cell align-center vertical-center bold" style="font-size:9pt">(Cảm ơn Quý khách hàng đã tin tưởng và sử dụng sản phẩm của Công ty chúng tôi)</td>
+    </tr>
+    <tr>
+        <td cell="A7:I7" colspan="9" class="cell"></td>
+    </tr>
+    <tr>
+        <td cell="A8:I8" colspan="9" class="cell"></td>
+    </tr>
+    <tr>
+        <td cell="A9:I9" colspan="9" class="align-center vertical-center bold h1">PHIẾU XUẤT HÀNG</td>
+    </tr>
+    <tr>
+        <td cell="A10:I10" colspan="9" class="align-center vertical-center">@Html.Raw(Model.CreatedTime.ToString("'Ngày' dd 'tháng' MM 'năm' yyyy"))</td>
+    </tr>
+    <tr>
+        <td cell="A11:I11" colspan="9" class="cell"></td>
+    </tr>
+    <tr>
+        <td cell="A12:B12" colspan="2"></td>
+        <td cell="C12" class="cell align-left">Tên khách hàng:</td>
+        <td cell="D12:I12" colspan="6" class="cell align-left">@Html.Raw(Model.Person.FullName)</td>
+    </tr>
+    <tr>
+        <td cell="A13:B13" colspan="2"></td>
+        <td cell="C13" class="cell align-left">Mã KH:</td>
+        <td cell="D13:E13" colspan="6" class="cell align-left">@Html.Raw(Model.Person.Code)</td>
+    </tr>
+    <tr>
+        <td cell="A12:B12" colspan="2"></td>
+        <td cell="C12" class="cell align-left">SĐT:</td>
+        <td cell="D12:I12" colspan="6" class="cell align-left">@Model.Person.Mobile</td>
+    </tr>
+    <tr>
+        <td cell="A14:B14" colspan="2"></td>
+        <td cell="C14" class="cell align-left">Địa chỉ:</td>
+        <td cell="D14:I14" colspan="6" class="cell align-left">@Html.Raw(Model.Person.Address)</td>
+    </tr>
+    <tr>
+        <td cell="A15:B15" colspan="2"></td>
+        <td cell="C15" class="cell align-left">Xuất tại kho:</td>
+        <td cell="D15:I15" colspan="6" class="cell align-left">@Html.Raw(Model.Warehouse.Title)</td>
+    </tr>
+    <tr>
+        <td cell="A16:I16" colspan="9" class="cell"></td>
+    </tr>
+    <tr>
+        <th cell="A17" class="align-center vertical-center cell bold border">STT</th>
+        <th cell="B17" class="align-center vertical-center cell bold border">Mã SP</th>
+        <th cell="C17" class="align-center vertical-center cell bold border">Tên nhãn hiệu sản phẩm</th>
+        <th cell="D17" class="align-center vertical-center cell bold border">ĐVT</th>
+        <th cell="E17" class="align-center vertical-center cell bold border">Quy cách</th>
+        <th cell="F17" class="align-center vertical-center cell bold border">Số bao</th>
+        <th cell="G17" class="align-center vertical-center cell bold border">Trọng lượng</th>
+        <th cell="H17" class="align-center vertical-center cell bold border">Đơn giá</th>
+        <th cell="I17" class="align-center vertical-center cell bold border">Thành tiền</th>
+    </tr>
+    @{
+        int row = 18;
+    }
+
+    @foreach (var Item in Model.Details)
+    {
+        <tr>
+            <td cell="@("A" + row)" class="align-center vertical-center cell border">@(Model.Details.IndexOf(Item) + 1)</td>
+            <td cell="@("B" + row)" class="align-left vertical-center cell border">@Html.Raw(Item.Product.Code)</td>
+            <td cell="@("C" + row)" class="align-left vertical-center cell border">@Html.Raw(Item.Product.Title)</td>
+            <td cell="@("D" + row)" class="align-center vertical-center cell border">@Item.Product.Unit</td>
+            <td cell="@("E" + row)" class="align-right vertical-center cell border">@Item.Product.Weight.ToString("N0")</td>
+            <td cell="@("F" + row)" class="align-right vertical-center cell border">@Item.Quantity.ToString("N0")</td>
+            <td cell="@("G" + row)" class="align-right vertical-center cell border">@Item.Weight.ToString("N0")</td>
+            <td cell="@("H" + row)" class="align-right vertical-center cell border">@Item.UnitPrice.ToString("N0")</td>
+            <td cell="@("I" + row)" class="align-right vertical-center cell border">@Item.Amount.ToString("N0")</td>
+        </tr>
+        row += 1;
+    }
+    <tr>
+        <td cell="@("A" + row + ":F" + row)" colspan="6" class="align-center vertical-center cell bold border">@L["Summary"]:</td>
+        <td cell="@("G" + row)" class="align-right vertical-center cell border">@Model.TotalWeight.ToString("N0")</td>
+        <td cell="@("H" + row)" class="align-right vertical-center cell border"></td>
+        <td cell="@("I" + row)" class="align-right vertical-center cell border">@Model.TotalAmount.ToString("N0")</td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="A@(row):D@(row)" colspan="4" class="align-left vertical-center cell border-bottom-0">Số tiền HĐ (Bằng chữ):</td>
+        <td cell="E@(row):I@(row)" colspan="4" class="align-left cell">Nợ lần trước</td>
+        <td cell="I@(row)" class="align-right cell border-right">@Model.PreviousDebt.ToString("N0")</td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="A@(row):D@(row+4)" colspan="4" rowspan="5" class="align-center vertical-center cell border-top-0">@Html.Raw(Model.TotalAmountWithDebt.Read()) đồng./.</td>
+        <td cell="E@(row):H@(row)" colspan="4" class="align-left cell bold">thành tiền</td>
+        <td cell="I@(row)" class="align-right cell border-right">@Model.TotalAmountWithDebt.ToString("N0")</td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="E@(row):H@(row)" colspan="4" class="align-left cell border-left border-bottom"></td>
+        <td cell="I@(row)" class="cell border-bottom border-right"></td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="E@(row):H@(row)" colspan="4" class="cell border-top border-left"></td>
+        <td cell="I@(row)" class="cell border-top border-right"></td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="E@(row):H@(row)" colspan="4" class="cell border-left"></td>
+        <td cell="I@(row)" class="cell border-right"></td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="E@(row):H@(row)" colspan="4" class="cell border-bottom border-left"></td>
+        <td cell="I@(row)" class="cell border-bottom border-right"></td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="A@(row):D@(row)" colspan="4" class="cell"></td>
+        <td cell="E@(row):I@(row)" colspan="5" class="cell align-right">Ngày: @Model.CreatedAt.ToString("dd/MM/yyyy") Giờ: @Model.CreatedAt.ToString("HH:mm")</td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="A@(row):B@(row)" colspan="2" class="cell align-center bold">Người lập phiếu</td>
+        <td cell="C@(row)" class="cell align-center bold">Người nhận hàng</td>
+        <td cell="D@(row):E@(row)" colspan="2" class="cell align-center bold">Thủ kho</td>
+        <td cell="F@(row):G@(row)" colspan="2" class="cell align-center bold">Kiểm soát</td>
+        <td cell="H@(row):I@(row)" colspan="2" class="cell align-center bold">Thủ trưởng đơn vị</td>
+    </tr>
+    @{
+        row += 1;
+    }
+    <tr>
+        <td cell="A@(row):B@(row)" colspan="2" class="cell align-center italic">(ký, họ tên)</td>
+        <td cell="C@(row)" class="cell align-center italic">(ký, họ tên)</td>
+        <td cell="D@(row):E@(row)" colspan="2" class="cell align-center italic">(ký, họ tên)</td>
+        <td cell="F@(row):G@(row)" colspan="2" class="cell align-center italic">(ký, họ tên)</td>
+        <td cell="H@(row):I@(row)" colspan="2" class="cell align-center italic">(ký, họ tên)</td>
+    </tr>
+</table>

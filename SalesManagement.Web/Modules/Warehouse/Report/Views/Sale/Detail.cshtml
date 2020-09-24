@@ -1,0 +1,97 @@
+﻿<div id="app" class="animated fadein d-flex">
+    <aside v-if="Showing" class="aside-menu border-0" style="z-index:0">
+        <div class="card">
+            <div class="card-header">@L["Search"]</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>@L["Sale staff"] <span class="required">*</span></label>
+                    <dsoft-select v-model="Staffs"
+                                  :options="{key: 'Code', text: 'FullName', ajax: {url: '/categories/employees/api/search'}}"
+                                  :required="true"
+                                  placeholder="@L["Choose a sale staff"]"></dsoft-select>
+                </div>
+                <div class="form-group">
+                    <label>@L["From date"]</label>
+                    <dsoft-datetime-picker type="text" name="From time" class="form-control" v-model="FromTime"
+                                           v-validate="'required|max:100'"
+                                           v-bind:class="{'is-invalid': errors.has('From time')}"
+                                           :config="DateOption"></dsoft-datetime-picker>
+                </div>
+                <div class="form-group">
+                    <label>@L["To date"]</label>
+                    <dsoft-datetime-picker type="text" name="To time" class="form-control" v-model="ToTime"
+                                           v-validate="'required|max:100'"
+                                           v-bind:class="{'is-invalid': errors.has('To time')}"
+                                           :config="DateOption"></dsoft-datetime-picker>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="button" class="btn btn-primary btn-ladda" v-on:click="View" title="@L["Search"]">
+                    <i class="fas icon-search"></i>
+                    @L["Search"]
+                </button>
+                <button type="button" class="btn btn-danger" v-on:click="Close" title="@L["Close"]">
+                    <i class="far icon-times-circle"></i>
+                    @L["Close"]
+                </button>
+            </div>
+        </div>
+    </aside>
+    <button v-else type="button" class="btn btn-primary" v-on:click="Open" title="@L["Search"]">
+        <i class="fas icon-search"></i>
+    </button>
+    <div class="embed-responsive ml-auto">
+        <template v-if="ShowReport">
+            <iframe class="embed-responsive-item" v-bind:src="ReportUrl"></iframe>
+        </template>
+    </div>
+</div>
+@section scripts
+{
+    <script type="text/javascript">
+        new Vue({
+            el: '#app',
+            data: function () {
+                return {
+                    Staffs: [],
+                    FromTime: null,
+                    ToTime: null,
+                    ShowReport: false,
+                    ReportUrl: null,
+                    DateOption: { format: 'DD/MM/YYYY', locale: 'vi-VN' },
+                    Showing: true
+                };
+            },
+            mounted: function () {
+                var item = $('.app-body>.main>.card>.card-body'),
+                    padding = item.outerHeight() - item.height();
+                var height = $('.app-body>.main').innerHeight() - $('#app-title').closest('.row').outerHeight(true) - padding;
+                $('#app').height(height);
+            },
+            methods: {
+                View: function () {
+                    this.ShowReport = true;
+                    this.ReportUrl = this.GetReportUrl();
+                },
+                GetReportUrl: function () {
+                    var params = {
+                        FromTime: this.FromTime,
+                        ToTime: this.ToTime
+                    };
+                    this.Staffs.forEach(function (staff, index) {
+                        params['Staffs[' + index + '].Code'] = staff.Code;
+                        params['Staffs[' + index + '].FullName'] = staff.FullName;
+                    });
+                    var queryString = $.param(params);
+                    return '/warehouse/stock/sale/reportdetail?' + queryString;
+                },
+                Close: function () {
+                    this.Showing = false;
+                },
+                Open: function () {
+                    this.Showing = true;
+                }
+            }
+        });
+    </script>
+}

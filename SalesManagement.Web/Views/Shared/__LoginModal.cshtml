@@ -1,0 +1,44 @@
+﻿<div id="login-form">
+    <h1>@L["Login"]</h1>
+    <p class="text-muted">@L["Login to system"]</p>
+    <div class="input-group mb-3">
+        <div class="input-group-prepend">
+            <span class="input-group-text">
+                <i class="fas icon-user"></i>
+            </span>
+        </div>
+        <input type="text" name="Account" class="form-control" placeholder="@L["Account"]"
+               v-validate="'required|alpha_num|min:5'"
+               v-bind:class="{'is-invalid': errors.has('Account')}"
+               v-model="Account" />
+        <div class="invalid-feedback">
+            {{ errors.first('Account') }}
+        </div>
+    </div>
+    <div class="input-group mb-4">
+        <div class="input-group-prepend">
+            <span class="input-group-text">
+                <i class="fas icon-key"></i>
+            </span>
+        </div>
+        <input type="password" name="Token" class="form-control" placeholder="@L["Token"]"
+               v-validate="'required|min:6'"
+               v-bind:class="{'is-invalid': errors.has('Token')}"
+               v-model="Token"
+               v-on:keyup.enter="Login" />
+        <div class="invalid-feedback">
+            {{ errors.first('Token') }}
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-5 col-sm-12">
+            <button id="btnSubmit" type="button" class="btn btn-primary px-4" data-loading-text="<i class='fa fa-spinner fa-spin '></i> @L["Signing in..."]"
+                    v-on:click="Login">
+                @L["Login"]
+            </button>
+        </div>
+        <div class="col-md-7 col-sm-12 text-danger">
+            {{ Message }}
+        </div>
+    </div>
+</div>

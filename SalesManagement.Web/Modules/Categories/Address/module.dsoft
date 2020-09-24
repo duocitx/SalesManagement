@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Address",
+  "Code": "Address",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2018.10.26.1",
+  "Description": "Address",
+  "Dependencies": []
+}

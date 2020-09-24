@@ -1,0 +1,9 @@
+﻿{
+  "Name": "People",
+  "Code": "People",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2018.10.29.3",
+  "Description": "People",
+  "Dependencies": []
+}

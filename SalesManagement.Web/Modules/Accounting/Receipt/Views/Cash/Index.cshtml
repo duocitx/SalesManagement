@@ -1,0 +1,118 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="form-inline">
+            <div class="input-group">
+                <input class="form-control input-group" v-model="Query" />
+                <span class="input-group-append">
+                    <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                        <i class="fas icon-search"></i>
+                    </button>
+                </span>
+            </div>
+            <a href="/accounting/receipt/cash/add" class="btn btn-outline-primary ml-sm-2" title="@L["Add new"]">
+                <i class="fas icon-plus"></i>
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-hover">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center"></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th class="text-center">@L["Code"]</th>
+                    <th class="text-center">@L["Created at"]</th>
+                    <th>@L["Receipt type"]</th>
+                    <th>@L["Customer"]</th>
+                    <th class="text-right">@L["Amount (VNĐ)"]</th>
+                    <th>@L["Note"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm actions" role="group">
+                            @if (User.IsInRole("ACCOUNTING_MANAGER_ROLE"))
+                            {
+                                <button v-if="Item.Approved" class="btn btn-outline-danger" title="@L["Unlock"]" v-on:click="Lock(Item.Id, false)">
+                                    <i class="fas icon-lock"></i>
+                                </button>
+                                <button v-else class="btn btn-outline-danger" title="@L["Lock"]" v-on:click="Lock(Item.Id, true)">
+                                    <i class="fas icon-unlock"></i>
+                                </button>
+                            }
+                            <template v-if="Item.Approved == false">
+                                <a :href="'/accounting/receipt/cash/edit/' + Item.Id" class="btn btn-outline-primary" title="@L["Edit"]">
+                                    <i class="fas icon-pencil-alt"></i>
+                                </a>
+                                <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                    <i class="far icon-trash-alt"></i>
+                                </button>
+                            </template>
+                        </div>
+                    </td>
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td class="text-center"><a :href="'/accounting/receipt/cash/detail/' + Item.Id">{{ Item.Code }}</a></td>
+                    <td class="text-center">{{ Item.CreatedTime | date }}</td>
+                    <td>{{ Item.PaymentTypeTitle | translate }}</td>
+                    <td>{{ Item.Person ? Item.Person.FullName : '' }}</td>
+                    <td class="text-right">{{ Item.TotalAmount | number }}</td>
+                    <td>{{ Item.Note }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+    @Html.Partial("__ConfirmModal")
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/accounting/receipt/cash',
+            listUrl: '/accounting/receipt/cash/list',
+            saveUrl: '/accounting/receipt/cash/save',
+            deleteUrl: '/accounting/receipt/cash/delete',
+            mixins: [DSoft.Mixins.List, DSoft.Mixins.Form],
+            data: function () {
+                return {
+                    Query: ''
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return { Query: this.Query };
+                }
+            },
+            methods: {
+                Lock: function (id, lock) {
+                    Api.post({
+                        url: lock === true ? '/accounting/receipt/cash/approve' : '/accounting/receipt/cash/unapprove',
+                        context: this,
+                        data: { id: id },
+                        success: function (success) {
+                            if (success) {
+                                this.List();
+                            } else {
+                                // failed
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

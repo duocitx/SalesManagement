@@ -1,0 +1,416 @@
+﻿@model Dashboard.Models.DashboardViewModel
+
+@{
+    ViewBag.HideTitle = true;
+}
+<div id="app">
+    <div class="page-header">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-4">
+                    <h1 class="h2 page-title text-uppercase" v-text="Company.Name"></h1>
+                    <div class="text-muted page-desc text-capitalize" v-text="Company.Address"></div>
+                </div>
+                <div class="col-md-8 charts">
+                    <div class="row">
+                        <div class="col-12">
+                            <h5><small class="text-muted">@L["Month"]</small> <span v-text="Summary.Month"></span>/<span v-text="Summary.Year"></span></h5>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-3">
+                            <div class="chart-wrapper" style="height:33px">
+                                <canvas class="chart" id="mua_vao" height="33"></canvas>
+                            </div>
+                            <div class="text-center title">
+                                <span class="text-muted">Mua vào:</span>
+                                <strong>{{ Summary.TotalBuyAmount | number }} VNĐ</strong>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-3">
+                            <div class="chart-wrapper" style="height:33px">
+                                <canvas class="chart" id="san_luong_mua_vao" height="33"></canvas>
+                            </div>
+                            <div class="text-center title">
+                                <span class="text-muted">Sản lượng mua vào:</span>
+                                <strong>{{ Summary.TotalBuyWeight | number }} Kg</strong>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-3">
+                            <div class="chart-wrapper" style="height:33px">
+                                <canvas class="chart" id="ban_ra" height="33"></canvas>
+                            </div>
+                            <div class="text-center title">
+                                <span class="text-muted">Bán ra:</span>
+                                <strong>{{ Summary.TotalSellAmount | number }} VNĐ</strong>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-3">
+                            <div class="chart-wrapper" style="height:33px">
+                                <canvas class="chart" id="san_luong_ban_ra" height="33"></canvas>
+                            </div>
+                            <div class="text-center title">
+                                <span class="text-muted">Sản lượng bán ra:</span>
+                                <strong>{{ Summary.TotalSellWeight | number }} Kg</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid dashboard">
+        <div class="row">
+            <div v-for="warehouse in Warehouses" class="col-12 col-md-6">
+                <div class="brand-card">
+                    <div class="brand-card-header text-white" v-bind:class="{'bg-facebook': warehouse.Total >= 0, 'bg-youtube':  warehouse.Total < 0}">
+                        <h1 class="text-uppercase" v-text="warehouse.Title"></h1>
+                        <div>
+                            Doanh thu bán hàng: {{ warehouse.Total | number }} VNĐ
+                            &mdash;
+                            Quỹ: {{ warehouse.TotalRemain | number }} VNĐ
+                        </div>
+                    </div>
+                    <div class="brand-card-body">
+                        <div>
+                            <div>
+                                <div class="text-value">{{ warehouse.CompanyDebt | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Công nợ công ty</div>
+                            </div>
+                            <div>
+                                <div class="text-value">{{ warehouse.CustomerCredit | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Công nợ khách hàng</div>
+                            </div>
+                            <div>
+                                <div class="text-value">{{ warehouse.Inventory | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Tồn kho</div>
+                            </div>
+                            <div>
+                                <div class="text-value">{{ warehouse.Cost | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Chi phí vận chuyển</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div>
+                                <div class="text-value">{{ warehouse.TotalSell | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Số tiền bán hàng</div>
+                            </div>
+                            <div>
+                                <div class="text-value">{{ warehouse.TotalBank | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Số tiền thu qua TK ngân hàng</div>
+                            </div>
+                            <div>
+                                <div class="text-value">{{ warehouse.TotalCrash | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Số tiền thu bằng tiền mặt</div>
+                            </div>
+                            <div>
+                                <div class="text-value">{{ warehouse.TotalTransfer | number }} VNĐ</div>
+                                <div class="text-uppercase text-muted small p-1">Số tiền chuyển khoản</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-sm-5">
+                        <h4 class="card-title mb-0">Sản lượng bán hàng</h4>
+                        <div class="small text-muted" v-text="dateText"></div>
+                    </div>
+                    <div class="col-sm-7 d-none d-md-block">
+                        <div class="dropdown float-right">
+                            <button class="btn btn-primary dropdown-toggle" id="dropdownMenu" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class=" fas icon-cogs"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right" style="width:250px" aria-labelledby="dropdownMenu">
+                                <div class="p-4">
+                                    <div class="form-group" v-if="ChartType != 2">
+                                        <label v-text="dateLabel"></label>
+                                        <dsoft-datetime-picker v-model="day" :config="dateOptions"></dsoft-datetime-picker>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Định mức (Kg)</label>
+                                        <dsoft-input-number v-model="warning"></dsoft-input-number>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="btn-group btn-group-toggle float-right mr-3">
+                            <button class="btn btn-outline-secondary" v-bind:class="{'active': ChartType == 1}" v-on:click="ChartType = 1">
+                                @L["Day"]
+                            </button>
+                            <button class="btn btn-outline-secondary" v-bind:class="{'active': ChartType == 0}" v-on:click="ChartType = 0">
+                                @L["Month"]
+                            </button>
+                            <button class="btn btn-outline-secondary" v-bind:class="{'active': ChartType == 2}" v-on:click="ChartType = 2">
+                                @L["Year"]
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-wrapper" style="height:300px;margin-top:40px;">
+                    <canvas class="chart" id="main-chart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/js/vendor/chart.js"></script>
+    <script>
+        Chart.defaults.global.pointHitDetectionRadius = 1;
+        Chart.defaults.global.tooltips.enabled = true;
+        Chart.defaults.global.tooltips.mode = 'index';
+        Chart.defaults.global.tooltips.position = 'nearest';
+        Chart.defaults.global.tooltips.cornerRadius = 0;
+    </script>
+    <script>
+        new Vue({
+            el: '#app',
+            data: function () {
+                var data = @Json(Model);
+                data.warning = 100;
+                data.xhr = null;
+
+                data.mainChart = null;
+                data.buyChart = null;
+                data.sellChart = null;
+                data.weightChart = null;
+                data.customerChart = null;
+
+                return data;
+            },
+            computed: {
+                dateOptions: function () {
+                    var dateOptions = {
+                        locale: 'vi-VN'
+                    };
+                    switch (this.ChartType) {
+                        case 0:
+                            dateOptions.format = 'YYYY';
+                            dateOptions.viewMode = 'years';
+                            break;
+                        case 1:
+                            dateOptions.format = 'MM/YYYY';
+                            dateOptions.viewMode = 'months';
+                            break;
+                        default:
+                            break;
+                    }
+
+                    return dateOptions;
+                },
+                dateLabel: function () {
+                    switch (this.ChartType) {
+                        case 0:
+                            return '@L["Year"]';
+                        case 1:
+                            return '@L["Month"]';
+                        default:
+                            return '';
+                    }
+                },
+                dateText: function () {
+                    var date = moment(this.Date);
+                    switch (this.ChartType) {
+                        case 0:
+                            return date.format('[Năm] YYYY');
+                        case 1:
+                            return date.format('[Tháng] MM [năm] YYYY');
+                        default:
+                            return '';
+                    }
+                },
+                day: {
+                    get: function () {
+                        return moment(this.Date).format(this.dateOptions.format);
+                    },
+                    set: function (value) {
+                        if (!value) {
+                            this.Date = moment().toISOString(true);
+                            return;
+                        }
+                        var check = value.split('/').length;
+                        switch (check) {
+                            case 1:
+                                this.Date = moment('01/01/' + value, 'DD/MM/YYYY').toISOString(true);
+                                break;
+                            case 2:
+                                this.Date = moment('01/' + value, 'DD/MM/YYYY').toISOString(true);
+                                break;
+                            case 3:
+                                this.Date = moment(value, 'DD/MM/YYYY').toISOString(true);
+                                break;
+                            default:
+                                this.Date = moment().toISOString(true);
+                                break;
+                        }
+                        console.log(check, value, this.Date);
+                    }
+                }
+            },
+            watch: {
+                Date: function () {
+                    this.refresh();
+                },
+                ChartType: function () {
+                    this.refresh();
+                },
+                warning: function () {
+                    this.refresh();
+                }
+            },
+            mounted: function () {
+                this.updateCharts(this.$data);
+            },
+            beforeDestroy: function () {
+            },
+            methods: {
+                refresh: function () {
+                    if (this.xhr) {
+                        this.xhr.abort();
+                    }
+                    this.xhr = Api.post({
+                        context: this,
+                        url: '/dashboard',
+                        data: {
+                            date: this.Date,
+                            chartType: this.ChartType,
+                            warning: this.warning
+                        },
+                        success: function (data) {
+                            this.Company = data.Company;
+                            this.Summary.Year = data.Summary.Year;
+                            this.Summary.TotalSellAmount = data.Summary.TotalSellAmount;
+                            this.Summary.TotalSellWeight = data.Summary.TotalSellWeight;
+                            this.Summary.TotalBuyAmount = data.Summary.TotalBuyAmount;
+                            this.Summary.TotalBuyWeight = data.Summary.TotalBuyWeight;
+                            this.Warehouses = data.Warehouses;
+                            this.updateCharts(data);
+                        },
+                        complete: function () {
+                           // this.$nextTick(() => {
+                             //   this.refresh();
+                           // }, 1000);
+                        }
+                    });
+                },
+                updateCharts: function (data) {
+                    this.updateBuyChart(data.Summary.Buy);
+                    this.updateWeightBuyChart(data.Summary.BuyWeight);
+                    this.updateSellChart(data.Summary.Sell);
+                    this.updateWeightSellChart(data.Summary.SellWeight);
+                    this.updateMainChart(data.Charts);
+                },
+                updateBuyChart: function (data) {
+                    if (this.buyChart) {
+                        this.buyChart.data = data;
+                        this.buyChart.update();
+                    }
+                    else {
+                        this.buyChart = this.initSummaryChart('#mua_vao', data);
+                    }
+                },
+                updateSellChart: function (data) {
+                    if (this.sellChart) {
+                        this.sellChart.data = data;
+                        this.sellChart.update();
+                    }
+                    else {
+                        this.sellChart = this.initSummaryChart('#ban_ra', data);
+                    }
+                },
+                updateWeightBuyChart: function (data) {
+                    if (this.weightBuyChart) {
+                        this.weightBuyChart.data = data;
+                        this.weightBuyChart.update();
+                    }
+                    else {
+                        this.weightBuyChart = this.initSummaryChart('#san_luong_mua_vao', data);
+                    }
+                },
+                updateWeightSellChart: function (data) {
+                    if (this.weightSellChart) {
+                        this.weightSellChart.data = data;
+                        this.weightSellChart.update();
+                    }
+                    else {
+                        this.weightSellChart = this.initSummaryChart('#san_luong_ban_ra', data);
+                    }
+                },
+                updateMainChart: function (data) {
+                    if (this.mainChart) {
+                        this.mainChart.data = data;
+                        this.mainChart.update();
+                    } else {
+                        this.mainChart = this.initMainChart(data);
+                    }
+                },
+                initSummaryChart: function (el, data) {
+                    return new Chart($(el), {
+                        type: 'line',
+                        data: data,
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            legend: {
+                                display: false
+                            },
+                            scales: {
+                                xAxes: [{
+                                    display: false,
+                                    points: false
+                                }],
+                                yAxes: [{
+                                    display: false
+                                }]
+                            },
+                            elements: {
+                                point: {
+                                    radius: 0
+                                }
+                            }
+                        }
+                    });
+                },
+                initMainChart: function (data) {
+                    return new Chart($('#main-chart'), {
+                        type: 'bar',
+                        data: data,
+                        options: {
+                            maintainAspectRatio: false,
+                            legend: {
+                                display: true
+                            },
+                            scales: {
+                                xAxes: [{
+                                    gridLines: {
+                                        drawOnChartArea: false
+                                    }
+                                }],
+                                yAxes: [{
+                                    ticks: {
+                                        beginAtZero: true,
+                                        maxTicksLimit: 5,
+                                        stepSize: 50
+                                    }
+                                }]
+                            },
+                            elements: {
+                                point: {
+                                    radius: 0,
+                                    hitRadius: 10,
+                                    hoverRadius: 4,
+                                    hoverBorderWidth: 3
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,9 @@
+﻿{
+  "Name": "General Ledger",
+  "Code": "GeneralLedger",
+  "Category": "Accounting",
+  "Weight": 0,
+  "Version": "0.0.0.1",
+  "Description": "GeneralLedger",
+  "Dependencies": [ "Journal" ]
+}

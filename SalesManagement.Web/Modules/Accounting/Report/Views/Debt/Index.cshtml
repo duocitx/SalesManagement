@@ -1,0 +1,152 @@
+﻿<div id="app" class="animated fadein d-flex">
+    <aside v-if="Showing" class="aside-menu border-0" style="z-index:0">
+        <div class="card">
+            <div class="card-header">@L["Search"]</div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label>@L["Customer"]</label>
+                    <dsoft-select v-model="Person" :options="PeopleOptions"></dsoft-select>
+                </div>
+                <div class="form-group">
+                    <label>@L["From date"]</label>
+                    <dsoft-datetime-picker v-model="From"></dsoft-datetime-picker>
+                </div>
+                <div class="form-group">
+                    <label>@L["To date"]</label>
+                    <dsoft-datetime-picker v-model="To"></dsoft-datetime-picker>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="button" class="btn btn-primary btn-ladda" v-on:click="View" title="@L["Search"]">
+                    <i class="fas icon-search"></i>
+                    @L["Search"]
+                </button>
+                <button type="button" class="btn btn-danger" v-on:click="Close" title="@L["Close"]">
+                    <i class="far icon-times-circle"></i>
+                    @L["Close"]
+                </button>
+            </div>
+        </div>
+    </aside>
+    <div v-else>
+        <button type="button" class="btn btn-primary" v-on:click="Open" title="@L["Search"]">
+            <i class="fas icon-search"></i>
+        </button>
+        <div class="d-inline">
+
+        </div>
+    </div>
+    <div class="embed-responsive ml-auto">
+        <template v-if="ShowReport">
+            <div class="table-responsive-sm">
+                <table class="table table-bordered table-sm table-hover" style="table-layout: fixed">
+                    <colgroup>
+                        <col style="width: 35px" />
+                        <col style="width: 200px" />
+                        <col style="width: 110px" />
+                        <col style="width: 110px" />
+                        <col style="width: 110px" />
+                        <col style="width: 110px" />
+                        <col style="width: 110px" />
+                        <col style="width: 110px" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th class="text-center align-middle" rowspan="2">@L["Order"]</th>
+                            <th class="text-center align-middle" rowspan="2">@L["Customer"]</th>
+                            <th class="text-center align-middle" colspan="3">@L["Credit"]</th>
+                            <th class="text-center align-middle" colspan="3">@L["Debt"]</th>
+                        </tr>
+                        <tr>
+                            <th class="text-center align-middle">@L["Total (VNĐ)"]</th>
+                            <th class="text-center align-middle">@L["Payed (VNĐ)"]</th>
+                            <th class="text-center align-middle">@L["Remain (VNĐ)"]</th>
+                            <th class="text-center align-middle">@L["Total (VNĐ)"]</th>
+                            <th class="text-center align-middle">@L["Payed (VNĐ)"]</th>
+                            <th class="text-center align-middle">@L["Remain (VNĐ)"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(Item, Index) in Items">
+                            <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                            <td>
+                                <div v-if="Item.Person">
+                                    <a href="javascript:;" v-on:click="Detail(Item.Person)">
+                                        {{ Item.Person.FullName }}
+                                    </a>
+                                </div>
+                            </td>
+                            <td class="text-right">{{ Item.Credit.Total | number }}</td>
+                            <td class="text-right">{{ Item.Credit.Payed | number }}</td>
+                            <td class="text-right" v-bind:class="{'text-green font-weight-bold': Item.Credit.Remain}">{{ Item.Credit.Remain | number }}</td>
+                            <td class="text-right">{{ Item.Debt.Total | number }}</td>
+                            <td class="text-right">{{ Item.Debt.Payed | number }}</td>
+                            <td class="text-right" v-bind:class="{'text-red font-weight-bold': Item.Debt.Remain}">{{ Item.Debt.Remain | number }}</td>
+                        </tr>
+                        <tr>
+                            <th class="text-center" colspan="2">@L["Summary"]</th>
+                            <td class="text-right">{{ Credit.Total | number }}</td>
+                            <td class="text-right">{{ Credit.Payed | number }}</td>
+                            <td class="text-right" v-bind:class="{'text-green font-weight-bold': Credit.Remain}">{{ Credit.Remain | number }}</td>
+                            <td class="text-right">{{ Debt.Total | number }}</td>
+                            <td class="text-right">{{ Debt.Payed | number }}</td>
+                            <td class="text-right" v-bind:class="{'text-red font-weight-bold': Debt.Remain}">{{ Debt.Remain | number }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </template>
+    </div>
+</div>
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            mixins: [DSoft.Mixins.List],
+            data: function () {
+                var data = @Json(Model);
+                data.ShowReport = false;
+                data.Showing = true;
+                return data;
+            },
+            computed: {
+                PeopleOptions: function () {
+                    return {
+                        items: this.People
+                    };
+                }
+            },
+            methods: {
+                View: function () {
+                    var filters = {
+                        Person: this.Person ? this.Person.Id : '',
+                        From: this.From,
+                        To: this.To
+                    };
+                    Api.post({
+                        url: '/accounting/accounting-report/debt/search',
+                        context: this,
+                        data: filters,
+                        success: function (data) {
+                            this.Items = data.Items || [];
+                            this.Debt = data.Debt || {};
+                            this.Credit = data.Credit || {};
+                            this.ShowReport = true;
+                        }
+                    });
+                },
+                Close: function () {
+                    this.Showing = false;
+                },
+                Open: function () {
+                    this.Showing = true;
+                },
+                Detail: function (person) {
+                    popup.open('/accounting/accounting-report/debt/detail?Person=' + person.Code + '&From=' + this.From + '&To=' + this.To, 'Detail', 800, 600);
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

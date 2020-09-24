@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Stock",
+  "Code": "Stock",
+  "Category": "Warehouse",
+  "Weight": 0,
+  "Version": "2018.11.7.1",
+  "Description": "Stock",
+  "Dependencies": [ "Journal", "People", "Products", "Vouchers", "Warehouses", "Settings", "PriceLists" ]
+}

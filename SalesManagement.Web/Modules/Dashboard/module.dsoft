@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Dashboard",
+  "Code": "Dashboard",
+  "Category": "",
+  "Weight": 0,
+  "Version": "2018.9.7.1",
+  "Description": "Dashboard",
+  "Dependencies": []
+}

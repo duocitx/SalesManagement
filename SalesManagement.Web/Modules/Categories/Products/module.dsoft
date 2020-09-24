@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Products",
+  "Code": "Products",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2018.11.2.1",
+  "Description": "Products",
+  "Dependencies": []
+}

@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Receipt",
+  "Code": "Receipt",
+  "Category": "Accounting",
+  "Weight": 0,
+  "Version": "2018.11.28.1",
+  "Description": "Receipt",
+  "Dependencies": [ "Accounting", "Journal", "People", "Vouchers" ]
+}

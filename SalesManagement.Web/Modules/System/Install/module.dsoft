@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Install",
+  "Code": "Install",
+  "Category": "System",
+  "Weight": 0,
+  "Version": "2019.8.3.1",
+  "Description": "Install",
+  "Dependencies": [ "Translate" ]
+}

@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Employees",
+  "Code": "Employees",
+  "Category": "Categories",
+  "Weight": 0,
+  "Version": "2018.10.29.2",
+  "Description": "Employees",
+  "Dependencies": [ "People", "Address" ]
+}

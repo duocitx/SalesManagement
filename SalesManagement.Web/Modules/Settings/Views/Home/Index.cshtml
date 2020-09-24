@@ -1,0 +1,86 @@
+﻿@model Settings.Models.ConfigurationModel
+
+<div id="app">
+    <div class="form-body">
+        <fieldset class="form-row mb-3">
+            <legend>@L["Company information"]</legend>
+            <div class="fom-group col-md-6">
+                <label>@L["Name"]</label>
+                <input class="form-control" type="text" v-model="Company.Name" />
+            </div>
+            <div class="fom-group col-md-6">
+                <label>@L["Address"]</label>
+                <input class="form-control" type="text" v-model="Company.Address" />
+            </div>
+            <div class="fom-group col-md-6">
+                <label>@L["Mobile"]</label>
+                <input class="form-control" type="text" v-model="Company.Mobile" />
+            </div>
+        </fieldset>
+        <fieldset class="form-row">
+            <legend>@L["Support languages"]</legend>
+            <div class="col-md-6">
+                <div class="table-responsive-sm">
+                    <table class="table table-bordered table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>@L["Order"]</th>
+                                <th>@L["Code"]</th>
+                                <th>@L["Title"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(Item, Index) in Languages" :key="Item.Code">
+                                <td v-html="Index + 1"></td>
+                                <td v-html="Item.Code"></td>
+                                <td v-html="Item.Title"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </fieldset>
+    </div>
+    <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+            <i class="fas icon-save"></i>
+            @L["Save"]
+        </button>
+    </div>
+</div>
+@section scripts {
+    <script>
+        var viewModel = {
+            el: '#app',
+            data: function () {
+                return @Json(Model);
+            },
+            methods: {
+                Save: function (e) {
+                    $(e.target).button('loading');
+                    Api.post({
+                        url: '/settings',
+                        context: this,
+                        data: {
+                            Company: this.Company,
+                            Languages: this.Languages
+                        },
+                        success: function (data) {
+                            if (data.Success) {
+                                alert('Cập nhật thành công!');
+                            } else {
+                                alert('Cập nhật thất bại!');
+                            }
+                            $(e.target).button('reset');
+                        },
+                        error: function (xhr) {
+                            $(e.target).button('reset');
+                        }
+                    });
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>    
+}

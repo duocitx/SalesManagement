@@ -1,0 +1,93 @@
+﻿<div id="app" class="form animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="col-md-4 align-self-center text-center">
+                <div v-bind:style="Avatar"></div>
+                <input id="uplader" type="file" accept="Image/*" class="d-none" v-on:change="processFile" />
+                <div>
+                    <button type="button" class="btn btn-ghost-dark" v-on:click="undoAvatar" v-if="Item.File">
+                        <i class="fas icon-undo-alt"></i>
+                    </button>
+                    <button type="button" class="btn btn-ghost-dark" v-on:click="changeAvatar">
+                        <i class="far icon-image"></i>
+                        @L["Change avatar"]
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="form-group">
+                    <label>@L["Birthday"]</label>
+                    <dsoft-datetime-picker type="text" class="form-control" v-model="Item.Birthday"
+                                           :config="{ format: 'DD/MM/YYYY', locale: 'vi-VN' }"></dsoft-datetime-picker>
+                </div>
+                <div class="form-group">
+                    <label>@L["Email"]</label>
+                    <input v-model="Item.Email" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>@L["Mobile"]</label>
+                    <input v-model="Item.Mobile" type="text" class="form-control" />
+                </div>
+                <div class="form-group">
+                    <label>@L["Address"]</label>
+                    <input v-model="Item.Address" type="text" class="form-control" />
+                </div>
+                <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+                    <i class="fas icon-save"></i>
+                    @L["Save"]
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            baseUrl: '/account/profile',
+            saveUrl: '/account/profile/save',
+            mixins: [DSoft.Mixins.Form],
+            data: function () {
+                return @Json(Model);
+            },
+            computed: {
+                Avatar: function () {
+                    var avatar = this.Item.File ? this.Item.File : '/assets/avatars/' + this.Item.Id + '.png';
+                    return {
+                        backgroundImage: "url('" + avatar + "'), url('/assets/avatars/0.png')",
+                        backgroundRepeat: 'no-repeat',
+                        backgroundPosition: 'top center',
+                        backgroundSize: 'cover',
+                        margin: '3px',
+                        width: '70%',
+                        paddingTop: '70%',
+                        borderRadius: '50%',
+                        display: 'inline-block'
+                    };
+                }
+            },
+            methods: {
+                changeAvatar: function () {
+                    $("#uplader").click();
+                },
+                processFile: function (event) {
+                    if (event.target.files && event.target.files[0]) {
+                        var reader = new FileReader();
+                        var self = this;
+                        reader.onload = function (e) {
+                            self.Item.File = e.target.result;
+                        }
+
+                        reader.readAsDataURL(event.target.files[0]);
+                    }
+                },
+                undoAvatar: function () {
+                    this.Item.File = null;
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

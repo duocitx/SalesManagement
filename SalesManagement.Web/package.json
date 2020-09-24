@@ -1,0 +1,51 @@
+{
+  "version": "1.0.0",
+  "name": "dsoft-web",
+  "private": true,
+  "engines": {
+    "node": "*"
+  },
+  "devDependencies": {
+    "@coreui/vue": "^1.0.11",
+    "babel-core": "^6.26.0",
+    "babel-loader": "^7.1.4",
+    "bootstrap": "^4.0.0",
+    "copy-webpack-plugin": "^4.5.0",
+    "css-loader": "^0.28.10",
+    "expose-loader": "^0.7.4",
+    "file-loader": "^1.1.11",
+    "jquery": "^3.3.1",
+    "moment": "^2.21.0",
+    "node-sass": "^4.7.2",
+    "numeral": "^2.0.6",
+    "path": "^0.12.7",
+    "pc-bootstrap4-datetimepicker": "^4.17.50",
+    "popper.js": "^1.12.9",
+    "sass-loader": "^6.0.7",
+    "url-loader": "^1.0.1",
+    "vee-validate": "^2.0.6",
+    "vue": "^2.5.13",
+    "vue-loader": "^14.1.1",
+    "vue-server-renderer": "^2.5.13",
+    "vue-template-compiler": "^2.5.13",
+    "vue-template-loader": "^0.4.1",
+    "webpack": "^4.1.1",
+    "webpack-cli": "^2.0.10"
+  },
+  "scripts": {
+    "prod": "webpack --config build/production.config.js",
+    "dev": "webpack --config build/development.config.js",
+    "watch": "webpack --watch --config build/development.config.js"
+  },
+  "main": "mix-entry.js",
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@ckeditor/ckeditor5-build-decoupled-document": "^11.0.1",
+    "@coreui/coreui": "^2.1.0",
+    "@fortawesome/fontawesome-free": "^5.3.1",
+    "chart.js": "^2.8.0",
+    "materialize-css": "^1.0.0"
+  }
+}

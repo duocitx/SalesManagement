@@ -1,0 +1,5 @@
+﻿<?xml version="1.0"?>
+<connectionStrings>
+  <add name="GlobalizationConnection" connectionString="Data Source=.;Initial Catalog=SalesManagement.Globalization;Persist Security Info=True;User ID=sa;Password=77udcn77@u7c2o12;Asynchronous Processing=True;MultipleActiveResultSets=True" providerName="System.Data.SqlClient" />
+  <add name="DefaultConnection" connectionString="Data Source=.;Initial Catalog=SalesManagement;Persist Security Info=True;User ID=sa;Password=77udcn77@u7c2o12;Asynchronous Processing=True;MultipleActiveResultSets=True" providerName="System.Data.SqlClient" />
+</connectionStrings>

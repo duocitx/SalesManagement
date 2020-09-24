@@ -1,0 +1,29 @@
+﻿{
+  "Categories": {
+    "ACCOUNTING": {
+      "Code": "Accounting",
+      "Icon": "fas icon-money-check-alt",
+      "Weight": 1
+    },
+    "CATEGORIES": {
+      "Code": "Categories",
+      "Icon": "fas icon-list",
+      "Weight": 1000
+    },
+    "REPORT": {
+      "Code": "Report",
+      "Icon": "fas icon-chart-line",
+      "Weight": 0
+    },
+    "SYSTEM": {
+      "Code": "System",
+      "Icon": "fas icon-wrench",
+      "Weight": 1002
+    },
+    "WAREHOUSE": {
+      "Code": "Warehouse",
+      "Icon": "fas icon-warehouse",
+      "Weight": 2
+    }
+  }
+}

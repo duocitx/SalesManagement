@@ -1,0 +1,62 @@
+﻿@model Report.Models.Sale.SaleReportViewModel
+
+@section styles {
+    <style type="text/css">
+            @DSoft.Excel.ExcelStyles.Default
+    </style>
+}
+
+<table id="report-results" class="table" style="table-layout:fixed">
+    <colgroup>
+        <col style="width:3pt" />
+        <col style="width:15pt" />
+        <col style="width:6pt" />
+        <col style="width:6pt" />
+    </colgroup>
+    <thead>
+        <tr>
+            <td cell="A1:D1" colspan="4" class="align-center vertical-center bold h2">@L["Sale summary report"]</td>
+        </tr>
+        <tr style="height:40pt">
+            <td cell="A2:D2" colspan="4" class="align-center vertical-top cell">
+                @if (Model.FromTime.HasValue && Model.ToTime.HasValue)
+                {
+                    @L["From {0:dd/MM/yyyy} to {1:dd/MM/yyyy}", Model.FromTime, Model.ToTime]
+                }
+                else if (Model.FromTime.HasValue)
+                {
+                    @L["From {0:dd/MM/yyyy}", Model.FromTime]
+                }
+                else if (Model.ToTime.HasValue)
+                {
+                    @L["To {0:dd/MM/yyyy}", Model.ToTime]
+                }
+            </td>
+        </tr>
+    </thead>
+    <tr>
+        <th cell="A3" class="align-center vertical-center cell bold border">@L["Order"]</th>
+        <th cell="B3" class="align-left vertical-center cell bold border">@L["Sale staff"]</th>
+        <th cell="C3" class="align-right vertical-center cell bold border">@L["Weight (Kg)"]</th>
+        <th cell="D3" class="align-right vertical-center cell bold border">@L["Amount (VNĐ)"]</th>
+    </tr>
+    @{
+        int row = 4;
+    }
+
+    @foreach (var Staff in Model.Items)
+    {
+        <tr>
+            <td cell="@("A" + row)" class="align-center vertical-center cell border">@(Model.Items.IndexOf(Staff) + 1)</td>
+            <td cell="@("B" + row)" class="align-left vertical-center cell border">@Html.Raw(Staff.FullName)</td>
+            <td cell="@("C" + row)" class="align-right vertical-center cell border">@Staff.Weight.ToString("N0") </td>
+            <td cell="@("D" + row)" class="align-right vertical-center cell border">@Staff.Amount.ToString("N0") </td>
+        </tr>
+        row++;
+    }
+    <tr>
+        <th cell="@("A" + row + ":B" + row)" colspan="2" class="align-center vertical-center cell bold border">@L["Summary"]</th>
+        <th cell="@("C" + row)" class="align-right vertical-center cell border">@Model.Weight.ToString("N0") </th>
+        <th cell="@("D" + row)" class="align-right vertical-center cell border">@Model.Amount.ToString("N0") </th>
+    </tr>
+</table>

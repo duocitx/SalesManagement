@@ -1,0 +1,122 @@
+﻿@using Users.Models.ViewModels
+@model UserViewModel
+
+<div id="app" class="animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["User name"]</label>
+                <input v-model="Item.UserName" type="text" class="form-control" />
+            </div>
+        </div>
+        @if (Model.Item == null || Model.Item.Id < 1)
+        {
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label>@L["Password"]</label>
+                    <input v-model="Item.Password" type="password" class="form-control" />
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group col-md-6">
+                    <label>@L["Confirm password"]</label>
+                    <input v-model="Item.ConfirmPassword" type="password" class="form-control" />
+                </div>
+            </div>
+        }
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Groups"]</label>
+                <dsoft-select v-model="Item.Groups"
+                              :options="{items: Groups, text: 'Name'}"></dsoft-select>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Activated"]</label>
+                <div>
+                    <dsoft-switch v-model="Item.Activated"></dsoft-switch>
+                </div>
+            </div>
+        </div>
+        <div class="form-row">
+            <fieldset class="w-100 border p-3 mb-3">
+                <legend class="w-auto m-0 pl-2 pr-2">@L["User information"]</legend>
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label>@L["First name"]</label>
+                        <input v-model="Item.FirstName" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>@L["Last name"]</label>
+                        <input v-model="Item.LastName" type="text" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label>@L["Birthday"]</label>
+                        <dsoft-datetime-picker type="text" class="form-control" v-model="Item.Birthday"
+                                               :config="{ format: 'DD/MM/YYYY', locale: 'vi-VN' }"></dsoft-datetime-picker>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>@L["Position"]</label>
+                        <input v-model="Item.Position" type="text" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label>@L["Email"]</label>
+                        <input v-model="Item.Email" type="text" class="form-control" />
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label>@L["Mobile"]</label>
+                        <input v-model="Item.Mobile" type="text" class="form-control" />
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+    </div>
+    <div class="form-actions clearfix">
+        <div class="float-left">
+            <a href="/system/users">&laquo; @L["Back to list"]</a>
+        </div>
+        <div class="float-right">
+            <button type="button" class="btn btn-danger" v-on:click="Reset">
+                <i class="fas icon-undo"></i> @L["Reset"]
+            </button>
+            <button type="button" class="btn btn-primary" v-on:click="Save">
+                <i class="fas icon-save"></i> @L["Save"]
+            </button>
+            <button type="button" class="btn btn-success" v-on:click="SaveAndNew">
+                <i class="fas icon-save"></i> @L["Save & New"]
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        const __default = @Json(Model);
+
+        var viewModel = {
+            el: '#app',
+            baseUrl: '/system/users',
+            addUrl: '/system/users/add',
+            deleteUrl: '/system/users/api/delete',
+            saveUrl: '/system/users/api/save',
+            mixins: [DSoft.Mixins.Form],
+            data: function () {
+                var data = $.extend(true, {}, __default);
+                return data;
+            },
+            methods: {
+                Reset: function () {
+                    this.Item = $.extend(true, {}, __default.Item);
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}
+

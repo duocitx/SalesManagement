@@ -1,0 +1,41 @@
+﻿[
+  {
+    "outputFile": "assets/css/core.css",
+    "inputFile": "src/scss/core.scss",
+    "minify": {
+      "enabled": true
+    },
+    "includeInProject": true,
+    "sourceMap": false,
+    "options": {
+      "relativeUrls": false
+    }
+  },
+  {
+    "outputFile": "assets/css/admin.css",
+    "inputFile": "src/scss/admin.scss",
+    "minify": {
+      "enabled": true
+    },
+    "includeInProject": true,
+    "sourceMap": false
+  },
+  {
+    "outputFile": "assets/css/site.css",
+    "inputFile": "src/scss/site.scss",
+    "minify": {
+      "enabled": true
+    },
+    "includeInProject": true,
+    "sourceMap": false
+  },
+  {
+    "outputFile": "assets/css/report.css",
+    "inputFile": "src/scss/report.scss",
+    "minify": {
+      "enabled": true
+    },
+    "includeInProject": true,
+    "sourceMap": false
+  }
+]

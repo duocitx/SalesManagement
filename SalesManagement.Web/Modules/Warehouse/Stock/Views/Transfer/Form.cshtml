@@ -1,0 +1,335 @@
+﻿<div id="app" class="animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["Created time"] <span class="required">*</span></label>
+                <dsoft-datetime-picker type="text" name="Created time" class="form-control" v-model="Item.CreatedTime"
+                                       v-validate="'required|max:100'"
+                                       v-bind:class="{'is-invalid': errors.has('Created time')}"
+                                       :config="CreatedTimeOptions"></dsoft-datetime-picker>
+                <div class="invalid-feedback">
+                    {{ errors.first('Created time') }}
+                </div>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label>@L["From warehouse"] <span class="required">*</span></label>
+                <dsoft-select v-model="Item.FromWarehouse"
+                              :options="WarehouseOptions"
+                              :excludes="ExcludeFromWarehouses"
+                              placeholder="@L["Choose a warehouse"]"></dsoft-select>
+                <div class="invalid-feedback">
+                    {{ errors.first('FromWarehouse') }}
+                </div>
+            </div>
+            <div class="form-group col-md-6">
+                <label>@L["To Warehouse"] <span class="required">*</span></label>
+                <dsoft-select v-model="Item.ToWarehouse"
+                              :options="WarehouseOptions"
+                              :excludes="ExcludeToWarehouses"
+                              placeholder="@L["Choose a warehouse"]"></dsoft-select>
+                <div class="invalid-feedback">
+                    {{ errors.first('ToWarehouse') }}
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label>@L["Note"]</label>
+            <input type="text" name="Note" class="form-control" v-model="Item.Note"
+                   v-validate="'max:500'"
+                   v-bind:class="{'is-invalid': errors.has('Note')}" />
+            <div class="invalid-feedback">
+                {{ errors.first('Note') }}
+            </div>
+        </div>
+        <nav class="nav nav-pills">
+            <a class="nav-link active" href="#Details" data-toggle="pill">@L["Details"]</a>
+            <a class="nav-link" href="#Cost" data-toggle="pill">@L["Cost"]</a>
+        </nav>
+        <div class="tab-content">
+            <div id="Details" class="tab-pane fade show active">
+                <div class="form-row">
+                    <div class="col-md-6"></div>
+                    <div class="form-group col-md-6">
+                        <div class="input-group">
+                            <dsoft-select v-model="Product"
+                                          :options="ProductOptions"
+                                          :required="true"
+                                          placeholder="@L["Choose a product"]"
+                                          class="flex-fill">
+                                <div slot="selected" slot-scope="slotProps">
+                                    {{ slotProps.item.Title }} - {{ 'Import unit price is {0} VNĐ' | translate(slotProps.item.UnitPrice) }}
+                                </div>
+                                <div slot="item" slot-scope="slotProps">
+                                    <div>{{ slotProps.item.Title }}</div>
+                                    <small>{{ slotProps.item.Code }} - {{ 'There are {0} {1} in stock' | translate(slotProps.item.Inventory, slotProps.item.Unit) }} - {{ 'Import unit price is {0} VNĐ' | translate(slotProps.item.UnitPrice) }}</small>
+                                </div>
+                            </dsoft-select>
+                            <div class="input-group-append">
+                                <button class="btn btn-outline-primary" v-on:click="AddProduct" title="@L["Add"]">
+                                    <span class="fas icon-plus"></span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <table class="table table-sm table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>@L["Order"]</th>
+                            <th>@L["Product"]</th>
+                            <th>@L["Unit"]</th>
+                            <th class="text-right">@L["Unit weight (Kg)"]</th>
+                            <th class="text-right">@L["Quantity"]</th>
+                            <th class="text-right">@L["Total weight (Kg)"]</th>
+                            <th class="text-right">@L["Import unit price (VNĐ)"]</th>
+                            <th class="text-right">@L["Unit price (VNĐ)"]</th>
+                            <th class="text-right">@L["Price (VNĐ)"]</th>
+                            <th v-if="Item.Details.length > 0"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template v-for="(detail, index) in Item.Details">
+                            <dsoft-detail :key="detail.Product.Id" :item="detail" :index="index + 1"
+                                          v-on:remove-product="RemoveProduct"></dsoft-detail>
+                        </template>
+                    </tbody>
+                    <tfoot v-if="Item.Details.length > 0">
+                        <tr>
+                            <th class="text-center" colspan="4">@L["Summary"]</th>
+                            <th class="text-right">{{ Item.TotalQuantity | number }}</th>
+                            <th class="text-right">{{ Item.TotalWeight | number }}</th>
+                            <th></th>
+                            <th></th>
+                            <th class="text-right">{{ Item.TotalPrice | number }}</th>
+                            <th></th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            <div id="Cost" class="tab-pane fade">
+                <div class="form-row">
+                    <div class="form-group col-lg-4 col-md-6 col-sm-9">
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">@L["Cost"]</span>
+                            </div>
+                            <dsoft-input-number v-model="Item.UnitCost" placeholder="@L["Cost"]"></dsoft-input-number>
+                            <div class="input-group-append">
+                                <span class="input-group-text">VNĐ/Kg</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <table class="table table-sm table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>@L["Order"]</th>
+                            <th>@L["Product"]</th>
+                            <th class="text-right">@L["Unit"]</th>
+                            <th class="text-right">@L["Quantity"]</th>
+                            <th class="text-right">@L["Total weight (Kg)"]</th>
+                            <th class="text-right">@L["Cost (VNĐ)"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template v-for="(detail, index) in Item.Details">
+                            <dsoft-cost :item="detail" :index="index + 1"></dsoft-cost>
+                        </template>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th class="text-center" colspan="3">@L["Summary"]</th>
+                            <th class="text-right">{{ Item.TotalQuantity | number }}</th>
+                            <th class="text-right">{{ Item.TotalWeight | number }}</th>
+                            <th class="text-right">{{ Item.TotalCost | number }}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="col-md-6"></div>
+            <div class="col-md-6">
+                <table class="w-100 mt-2 mb-2">
+                    <colgroup>
+                        <col width="200" />
+                        <col />
+                    </colgroup>
+                    <tr>
+                        <th class="text-right">@L["Total price (VNĐ)"]</th>
+                        <td class="text-right">{{ Item.TotalPrice | number }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-right">@L["Total cost (VNĐ)"]</th>
+                        <td class="text-right">{{ Item.TotalCost | number }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-right">@L["Total amount (VNĐ)"]</th>
+                        <td class="text-right">{{ Item.TotalAmount | number }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+            <i class="fas icon-save"></i>
+            @L["Save"]
+        </button>
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="SaveAndNew">
+            <i class="fas icon-save"></i>
+            @L["Save & New"]
+        </button>
+        <a href="/warehouse/stock/transfer" class="btn btn-danger">
+            <i class="fas icon-ban"></i>
+            @L["Close"]
+        </a>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/x-template" id="dsoft-detail">
+        <tr>
+            <td>{{ index }}</td>
+            <td>{{ item.Product.Title }} ({{ item.Product.Code }}-{{ item.Product.Weight }})</td>
+            <td>{{ item.Product.Unit }}</td>
+            <td class="text-right">{{ item.Product.Weight | number }}</td>
+            <td><dsoft-input-number v-model="item.Quantity" :maximum="item.Product.Inventory"></dsoft-input-number></td>
+            <td class="text-right">{{ item.Weight | number }}</td>
+            <td class="text-right">{{ item.ImportUnitPrice | number }}</td>
+            <td class="text-right">{{ item.UnitPrice | number }}</td>
+            <td class="text-right">{{ item.Price | number }}
+            </td>
+            <td>
+                <button class="btn btn-outline-danger" v-on:click="$emit('remove-product', index)" title="@L["Remove"]">
+                    <span class="fas icon-times"></span>
+                </button>
+            </td>
+        </tr>
+    </script>
+    <script type="text/x-template" id="dsoft-cost">
+        <tr>
+            <td>{{ index }}</td>
+            <td>{{ item.Product.Title }} ({{ item.Product.Code }}-{{ item.Product.Weight }})</td>
+            <td>{{ item.Product.Unit }}</td>
+            <td class="text-right">{{ item.Quantity | number }}</td>
+            <td class="text-right">{{ item.Weight | number }}</td>
+            <td class="text-right">{{ item.Cost | number }}</td>
+        </tr>
+    </script>
+    <script type="text/javascript">
+        var detailComponent = {
+            props: ['item', 'index'],
+            template: '#dsoft-detail',
+            watch: {
+                'item.Quantity': function (newValue) {
+                    this.item.Weight = newValue * this.item.Product.Weight;
+                    this.item.Price = newValue * this.item.UnitPrice;
+                },
+                'item.UnitPrice': function (newValue) {
+                    this.item.Price = this.item.Quantity * newValue;
+                }
+            }
+        };
+        var costComponent = {
+            props: ['item', 'index'],
+            template: '#dsoft-cost'
+        };
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/warehouse/stock/transfer',
+            saveUrl: '/warehouse/stock/transfer/save',
+            addUrl: '/warehouse/stock/transfer/add',
+            mixins: [DSoft.Mixins.Form],
+            components: {
+                'dsoft-detail': detailComponent,
+                'dsoft-cost': costComponent
+            },
+            data: function () {
+                return {
+                    Item: @Json(Model),
+                    Product: null,
+                    WarehouseOptions: { key: 'Code', ajax: { url: '/categories/warehouses/api/search' } },
+                    CreatedTimeOptions: {
+                        format: 'DD/MM/YYYY',
+                        locale: 'vi-VN'
+                    }
+                }
+            },
+            computed: {
+                ProductOptions: function () {
+                    return {
+                        key: 'Id',
+                        ajax: {
+                            url: '/warehouse/stock/transfer/getproducts',
+                            data: {
+                                voucher: this.Item.Code,
+                                warehouse: this.Item.FromWarehouse ? this.Item.FromWarehouse.Code : '',
+                                toDate: this.Item.CreatedTime
+                            }
+                        }
+                    };
+                },
+                ExcludeToWarehouses: function () {
+                    return this.Item.FromWarehouse ? [this.Item.FromWarehouse.Code] : [];
+                },
+                ExcludeFromWarehouses: function () {
+                    return this.Item.ToWarehouse ? [this.Item.ToWarehouse.Code] : [];
+                }
+            },
+            watch: {
+                'Item.Details': {
+                    handler: function () {
+                        this.Item.TotalQuantity = this.Item.Details.reduce((a, b) => a + b.Quantity, 0);
+                        this.Item.TotalWeight = this.Item.Details.reduce((a, b) => a + b.Weight, 0);
+                        this.Item.TotalPrice = this.Item.Details.reduce((a, b) => a + b.Price, 0);
+                        this.Item.TotalCost = this.Item.Details.reduce((a, b) => a + b.Cost, 0);
+                        this.Item.TotalAmount = this.Item.TotalPrice + this.Item.TotalCost;
+                        this.__CalculateCost();
+                    },
+                    deep: true
+                },
+                'Item.UnitCost': function () {
+                    this.__CalculateCost();
+                }
+            },
+            methods: {
+                AddProduct: function () {
+                    let detail = this.Item.Details.find(x => {
+                        return x.Product.Code === this.Product.Code && x.ImportUnitPrice === this.Product.UnitPrice
+                    });
+                    if (detail) {
+                        detail.Quantity++;
+                    } else {
+                        detail = {
+                            Product: this.Product,
+                            Quantity: 1,
+                            Weight: this.Product.Weight,
+                            UnitPrice: this.Product.UnitPrice,
+                            ImportUnitPrice: this.Product.ImportUnitPrice,
+                            Price: this.Product.UnitPrice,
+                            Cost: 0
+                        };
+                        this.$set(this.Item.Details, this.Item.Details.length, detail);
+                    }
+                },
+                RemoveProduct: function (index) {
+                    this.$delete(this.Item.Details, index - 1);
+                },
+                __CalculateCost: function () {
+                    this.TotalCost = 0;
+                    this.Item.Details.forEach(value => {
+                        value.Cost = value.Weight * this.Item.UnitCost;
+                        this.TotalCost += value.Cost;
+                    });
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

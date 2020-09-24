@@ -1,0 +1,166 @@
+﻿@model Report.Models.InventoryViewModel
+
+@{
+    ViewBag.PageLayout = "landscape";
+}
+
+@if (Model.Warehouse != null)
+{
+    @section styles {
+        <style type="text/css">
+            @DSoft.Excel.ExcelStyles.Default
+        </style>
+        <style>
+            .cell {
+                font-size: 8pt;
+            }
+
+            .h2 {
+                font-size: 10pt;
+            }
+
+            .summary {
+                color: #CE352C;
+            }
+        </style>
+    }
+    <table id="report-results" class="table" style="table-layout:fixed">
+        <colgroup>
+            <col style="width:3pt" />
+            <col style="width:20pt" />
+            <col style="width:4pt" />
+            <col style="width:6pt" />
+            <col style="width:8pt" />
+            <col style="width:4pt" />
+            <col style="width:6pt" />
+            <col style="width:8pt" />
+            <col style="width:4pt" />
+            <col style="width:6pt" />
+            <col style="width:8pt" />
+        </colgroup>
+        <thead>
+            <tr>
+                <td cell="A1:K1" colspan="11" class="align-center vertical-center bold h2">@L["report of inventory in {0}", Model.Warehouse.Title]</td>
+            </tr>
+            <tr style="height:40pt">
+                <td cell="A2:K2" colspan="11" class="align-center vertical-top cell">
+                    @if (Model.FromTime.HasValue && Model.ToTime.HasValue)
+                    {
+                        @L["From {0:dd/MM/yyyy} to {1:dd/MM/yyyy}", Model.FromTime, Model.ToTime]
+                    }
+                    else if (Model.FromTime.HasValue)
+                    {
+                        @L["From {0:dd/MM/yyyy}", Model.FromTime]
+                    }
+                    else if (Model.ToTime.HasValue)
+                    {
+                        @L["To {0:dd/MM/yyyy}", Model.ToTime]
+                    }
+                </td>
+            </tr>
+        </thead>
+        <tr>
+            <th cell="A3:A4" rowspan="2" class="align-center vertical-center cell bold border">@L["Order"]</th>
+            <th cell="B3:B4" rowspan="2" class="align-center vertical-center cell bold border">@L["Product"]</th>
+            <th cell="C3:E3" colspan="3" class="align-center vertical-center cell bold border">@L["Import"]</th>
+            <th cell="F3:H3" colspan="3" class="align-center vertical-center cell bold border">@L["Export"]</th>
+            <th cell="I3:K3" colspan="3" class="align-center vertical-center cell bold border">@L["Inventory"]</th>
+        </tr>
+        <tr>
+            <th cell="C4" class="align-center vertical-center cell bold border">@L["Quantity"]</th>
+            <th cell="D4" class="align-center vertical-center cell bold border">@L["Unit price (VNĐ)"]</th>
+            <th cell="E4" class="align-center vertical-center cell bold border">@L["Amount (VNĐ)"]</th>
+            <th cell="F4" class="align-center vertical-center cell bold border">@L["Quantity"]</th>
+            <th cell="G4" class="align-center vertical-center cell bold border">@L["Unit price (VNĐ)"]</th>
+            <th cell="H4" class="align-center vertical-center cell bold border">@L["Amount (VNĐ)"]</th>
+            <th cell="I4" class="align-center vertical-center cell bold border">@L["Quantity"]</th>
+            <th cell="J4" class="align-center vertical-center cell bold border">@L["Unit price (VNĐ)"]</th>
+            <th cell="K4" class="align-center vertical-center cell bold border">@L["Amount (VNĐ)"]</th>
+        </tr>
+        @{
+            int row = 5;
+            int rowspan, totalRow;
+        }
+
+        @foreach (var Item in Model.Items)
+        {
+            if (Item.Items.Count == 0)
+            {
+                continue;
+            }
+            totalRow = Item.Items.Count + 1 < 4 ? 4 : Item.Items.Count + 1;
+            rowspan = totalRow;
+            <tr>
+                <td rowspan="@rowspan" cell="@("A" + row + ":A" + (row + rowspan - 1))" class="align-center vertical-top cell border">@(Model.Items.IndexOf(Item) + 1)</td>
+                <td cell="@("B" + row)" class="align-left vertical-center cell bold">@Html.Raw(Item.Product.Title)</td>
+                <td cell="@("C" + row)" class="align-right vertical-center cell border summary bold">@Item.TotalImportQuantity.ToString("N0") </td>
+                <td cell="@("D" + row)" class="align-right vertical-center cell border summary bold"> </td>
+                <td cell="@("E" + row)" class="align-right vertical-center cell border summary bold">@Item.TotalImportAmount.ToString("N0") </td>
+                <td cell="@("F" + row)" class="align-right vertical-center cell border summary bold">@Item.TotalExportQuantity.ToString("N0") </td>
+                <td cell="@("G" + row)" class="align-right vertical-center cell border summary bold"></td>
+                <td cell="@("H" + row)" class="align-right vertical-center cell border summary bold">@Item.TotalExportAmount.ToString("N0") </td>
+                <td cell="@("I" + row)" class="align-right vertical-center cell border summary bold">@Item.TotalInventoryQuantity.ToString("N0") </td>
+                <td cell="@("J" + row)" class="align-right vertical-center cell border summary bold"></td>
+                <td cell="@("K" + row)" class="align-right vertical-center cell border summary bold">@Item.TotalInventoryAmount.ToString("N0") </td>
+            </tr>
+            row++;
+            foreach (var inventory in Item.Items)
+            {
+                var index = Item.Items.IndexOf(inventory);
+                <tr>
+                    @if (index == 0)
+                    {
+                        <td cell="@("B" + row)" class="align-left vertical-center cell">@L["Code"]:  @Item.Product.Code</td>
+                    }
+                    else if (index == 1)
+                    {
+                        <td cell="@("B" + row)" class="align-left vertical-center cell">@L["Unit"]:  @Item.Product.Unit</td>
+                    }
+                    else if (index == 2)
+                    {
+                        <td rowspan="@(Item.Items.Count - 2)" cell="@("B" + row + ":B" + (row + Item.Items.Count - 3))" class="align-left vertical-top cell border-bottom">@L["Unit weight (Kg)"]:  @Item.Product.Weight.ToString("N0")</td>
+                    }
+                    @{
+                        rowspan = index > 2 ? 1 : index == Item.Items.Count - 1 ? 3 - index : 1;
+                    }
+                    <td rowspan="@rowspan" cell="@("C" + row + ":C" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.ImportQuantity.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("D" + row + ":D" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.ImportUnitPrice.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("E" + row + ":E" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.ImportAmount.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("F" + row + ":F" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.ExportQuantity.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("G" + row + ":G" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.ExportUnitPrice.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("H" + row + ":H" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.ExportAmount.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("I" + row + ":I" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.InventoryQuantity.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("J" + row + ":J" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.InventoryUnitPrice.ToString("N0") </td>
+                    <td rowspan="@rowspan" cell="@("K" + row + ":K" + (row + rowspan - 1))" class="align-right vertical-center cell border">@inventory.InventoryAmount.ToString("N0") </td>
+                </tr>
+                row++;
+            }
+            if (Item.Items.Count == 1)
+            {
+                <tr>
+                    <td cell="@("B" + row)" class="align-left vertical-center cell">@L["Unit"]:  @Item.Product.Unit</td>
+                </tr>
+                row++;
+            }
+            if (Item.Items.Count <= 2)
+            {
+                <tr>
+                    <td cell="@("B" + row)" class="align-left vertical-center cell border-bottom">@L["Unit weight (Kg)"]:  @Item.Product.Weight.ToString("N0")</td>
+                </tr>
+                row++;
+            }
+        }
+        <tr>
+            <th cell="@("A" + row + ":B" + row)" colspan="2" class="align-center vertical-center cell bold border">@L["Summary"]</th>
+            <th cell="@("C" + row)" class="align-right vertical-center cell border summary">@Model.Summary.ImportQuantity.ToString("N0") </th>
+            <th cell="@("D" + row)" class="align-right vertical-center cell border summary"></th>
+            <th cell="@("E" + row)" class="align-right vertical-center cell border summary">@Model.Summary.ImportAmount.ToString("N0") </th>
+            <th cell="@("F" + row)" class="align-right vertical-center cell border summary">@Model.Summary.ExportQuantity.ToString("N0") </th>
+            <th cell="@("G" + row)" class="align-right vertical-center cell border summary"></th>
+            <th cell="@("H" + row)" class="align-right vertical-center cell border summary">@Model.Summary.ExportAmount.ToString("N0") </th>
+            <th cell="@("I" + row)" class="align-right vertical-center cell border summary">@Model.Summary.InventoryQuantity.ToString("N0") </th>
+            <th cell="@("J" + row)" class="align-right vertical-center cell border summary"></th>
+            <th cell="@("K" + row)" class="align-right vertical-center cell border summary">@Model.Summary.InventoryAmount.ToString("N0") </th>
+        </tr>
+    </table>
+}

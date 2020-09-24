@@ -1,0 +1,172 @@
+﻿@model PriceLists.Models.ViewModels.PriceListsViewModel
+
+<div id="app" class="animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="form-group col-md-3">
+                <label>@L["Title"] <span class="required">*</span></label>
+                <input type="text" name="Title" class="form-control" v-model="Item.Title"
+                       v-validate="'required|max:255'"
+                       v-bind:class="{'is-invalid': errors.has('Title')}" />
+                <div class="invalid-feedback">
+                    {{ errors.first('Title') }}
+                </div>
+            </div>
+            <div class="form-group col-md-3">
+                <label>@L["Activated"]</label>
+                <div>
+                    <dsoft-switch v-model="Item.Activated" d-type="label" d-size="lg" d-on="&#x2713;" d-off="&#x2715;"></dsoft-switch>
+                </div>
+            </div>
+        </div>
+        <template v-if="Item.Activated">
+            <div class="form-row">
+                <div class="form-group col-md-12">
+                    <label>@L["Customer"]</label>
+                    <dsoft-select v-model="Item.Customers"
+                                  :options="CustomerOptions"
+                                  :excludes="ExcludeCustomers"
+                                  placeholder="@L["Choose customers"]"></dsoft-select>
+                </div>
+            </div>
+        </template>
+        <div class="form-row">
+            <div class="col-md-6">
+                <div class="lead text-uppercase bg-primary text-white p-1 font-weight-normal">@L["List of product"]</div>
+            </div>
+            <div class="col-md-6 mb-1">
+                <div class="input-group">
+                    <dsoft-select v-model="Product"
+                                  :options="ProductOptions"
+                                  :required="true"
+                                  :excludes="ExcludeProducts"
+                                  placeholder="@L["Choose a product"]"
+                                  class="flex-fill">
+                        <div slot="selected" slot-scope="slotProps">
+                            <b>{{ slotProps.item.Code }}</b> {{ slotProps.item.Title }}
+                        </div>
+                        <div slot="item" slot-scope="slotProps">
+                            <div>{{ slotProps.item.Title }}</div>
+                            <small>{{ slotProps.item.Code }}</small>
+                        </div>
+                    </dsoft-select>
+                    <div class="input-group-append">
+                        <button class="btn btn-outline-primary" v-on:click="addProduct" title="@L["Add"]">
+                            <span class="fas icon-plus"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <table class="table table-sm table-bordered table-hover">
+            <thead>
+                <tr>
+                    <th style="width:35px" class="text-center">@L["Order"]</th>
+                    <th>@L["Product"]</th>
+                    <th class="text-right">@L["Unit price (VNĐ)"]</th>
+                    <th style="width:60px"></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(product, index) in Item.Products" v-bind:key="product.Code">
+                    <td class="text-center" v-text="index + 1"></td>
+                    <td>
+                        <b v-text="product.Product.Code"></b>
+                        <span v-text="product.Product.Title"></span>
+                    </td>
+                    <td>
+                        <dsoft-input-number v-model="product.UnitPrice"></dsoft-input-number>
+                    </td>
+                    <td class="text-center">
+                        <button class="btn btn-outline-danger" v-on:click="removeProduct(index)" title="@L["Remove"]">
+                            <span class="fas icon-times"></span>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="form-actions">
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="Save">
+            <i class="fas icon-save"></i>
+            @L["Save"]
+        </button>
+        <button type="button" class="btn btn-primary btn-ladda" v-on:click="SaveAndNew">
+            <i class="fas icon-save"></i>
+            @L["Save & New"]
+        </button>
+        <a href="/categories/pricelists" class="btn btn-danger">
+            <i class="fas icon-ban"></i>
+            @L["Close"]
+        </a>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            baseUrl: '/categories/pricelists',
+            saveUrl: '@(Model.Id > 0 ? "/categories/pricelists/api/update" : "/categories/pricelists/api/create")',
+            addUrl: '/categories/pricelists/add',
+            mixins: [DSoft.Mixins.Form],
+            data: function () {
+                return {
+                    Item: @Json(Model),
+                    Product: null,
+                    ProductOptions: {
+                        key: 'Code',
+                        ajax: {
+                            url: '/categories/pricelists/api/searchproducts'
+                        }
+                    },
+                    CustomerOptions: {
+                        key: 'Code',
+                        text: 'FullName',
+                        ajax: {
+                            url: '/categories/customers/api/search'
+                        }
+                    }
+                };
+            },
+            computed: {
+                ExcludeProducts: function () {
+                    return this.Item.Products.map(function (p) {
+                        return p.Product.Code;
+                    });
+                },
+                ExcludeCustomers: function () {
+                    return this.Item.Customers.map(function (c) {
+                        return c.Code;
+                    });
+                }
+            },
+            methods: {
+                addProduct: function () {
+                    let detail = this.Item.Products.find(x => {
+                        return x.Product.Code === this.Product.Code
+                    });
+                    if (detail) {
+                        // no action
+                    } else {
+                        detail = {
+                            Product: this.Product,
+                            SaleOff: 0,
+                            UnitPrice: 0,
+                            Discount: 0
+                        };
+                        this.$set(this.Item.Products, this.Item.Products.length, detail);
+                    }
+                    this.Product = null;
+                },
+                removeProduct: function (index) {
+                    this.$delete(this.Item.Products, index);
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

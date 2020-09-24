@@ -1,0 +1,146 @@
+﻿<div id="app" class="animated fadein">
+    <div class="d-flex justify-content-between align-items-center mb-1 toolbar mb-1">
+        <dsoft-page-size v-bind:size="PageSize" v-on:change="OnPageSizeChanged"></dsoft-page-size>
+        <div class="form-inline">
+            <div class="input-group">
+                <input class="form-control input-group" v-model="Query" />
+                <span class="input-group-append">
+                    <button class="btn btn-outline-secondary" title="@L["Search"]" v-on:click="Search">
+                        <i class="fas icon-search"></i>
+                    </button>
+                </span>
+            </div>
+            <a href="/warehouse/stock/return/add" class="btn btn-outline-primary ml-sm-2" title="@L["Add new"]">
+                <i class="fas icon-plus"></i>
+            </a>
+        </div>
+    </div>
+    <div class="table-responsive-sm">
+        <table class="table table-bordered table-sm table-hover">
+            <colgroup>
+                <col width="70" />
+                <col width="35" />
+                <col />
+            </colgroup>
+            <thead>
+                <tr>
+                    <th class="text-center"></th>
+                    <th class="text-center">@L["Order"]</th>
+                    <th class="text-center">@L["Code"]</th>
+                    <th class="text-center">@L["Created at"]</th>
+                    <th>@L["Customer"]</th>
+                    <th>@L["Warehouse"]</th>
+                    <th class="text-right">@L["Total (Bao)"]</th>
+                    <th class="text-right">@L["Total weight (Kg)"]</th>
+                    <th class="text-right">@L["Total price (VNĐ)"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-if="Items.length > 0" v-for="(Item, Index) in Items">
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm actions" role="group">
+                            @if (User.IsInRole("WAREHOUSE_MANAGER_ROLE"))
+                            {
+                                <template v-if="Item.Payed == false">
+                                    <button v-if="Item.Approved" class="btn btn-outline-danger" title="@L["Unlock"]" v-on:click="Lock(Item.Id, false)">
+                                        <i class="fas icon-lock"></i>
+                                    </button>
+                                    <button v-else class="btn btn-outline-danger" title="@L["Lock"]" v-on:click="Lock(Item.Id, true)">
+                                        <i class="fas icon-unlock"></i>
+                                    </button>
+                                </template>
+                            }
+                            <template v-if="Item.AllowModify">
+                                <a :href="'/warehouse/stock/return/edit/' + Item.Id" class="btn btn-outline-primary" title="@L["Edit"]">
+                                    <i class="fas icon-pencil-alt"></i>
+                                </a>
+                                <button class="btn btn-outline-danger" title="@L["Delete"]" v-on:click="Delete(Index)">
+                                    <i class="far icon-trash-alt"></i>
+                                </button>
+                            </template>
+                        </div>
+                    </td>
+                    <td class="text-center">{{ (PageIndex - 1) * PageSize + Index + 1 }}</td>
+                    <td class="text-center"><a :href="'/warehouse/stock/return/detail/' + Item.Id">{{ Item.Code }}</a></td>
+                    <td class="text-center">{{ Item.CreatedTime | date }}</td>
+                    <td>{{ Item.Person ? Item.Person.FullName : '' }}</td>
+                    <td>{{ Item.Warehouse ? Item.Warehouse.Title : '' }}</td>
+                    <td class="text-right">{{ Item.TotalQuantity | number }}</td>
+                    <td class="text-right">{{ Item.TotalWeight | number }}</td>
+                    <td class="text-right">{{ Item.TotalPrice | number }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-between align-items-center">
+        <span class="flex-fill d-none d-lg-block">{{ Message }}</span>
+        <dsoft-pagination v-bind:current="PageIndex" v-bind:from="PageIndex - 2" v-bind:size="5" v-bind:total="TotalPages" v-on:change="value => ChangePage(value)"></dsoft-pagination>
+    </div>
+    @Html.Partial("__ConfirmModal")
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            key: 'Id',
+            editModal: '#form',
+            addModal: '#form',
+            baseUrl: '/warehouse/stock/return',
+            listUrl: '/warehouse/stock/return/list',
+            saveUrl: '/warehouse/stock/return/save',
+            deleteUrl: '/warehouse/stock/return/delete',
+            formEditTitle: '@L["Edit product"]',
+            formAddTitle: '@L["Add new product"]',
+            mixins: [DSoft.Mixins.List, DSoft.Mixins.Form],
+            defaultItem: {
+                Code: null,
+                Title: null,
+                Category: null,
+                Weight: 0,
+                Discount: 0,
+                Unit: 'Bao'
+            },
+            data: function () {
+                return {
+                    Query: '',
+                    Category: {
+                        Options: {
+                            placeholder: '@L["Keyword..."]',
+                            isAjax: true,
+                            ajax: {
+                                url: '/categories/products/category/options',
+                                method: 'GET',
+                                min_length: 1,
+                                data: {}
+                            }
+                        }
+                    }
+                }
+            },
+            computed: {
+                Filters: function () {
+                    return { Query: this.Query };
+                }
+            },
+            methods: {
+                Lock: function (id, lock) {
+                    Api.post({
+                        url: lock === true ? '/warehouse/stock/return/approve' : '/warehouse/stock/return/unapprove',
+                        context: this,
+                        data: { id: id },
+                        success: function (success) {
+                            if (success) {
+                                this.List();
+                            } else {
+                                // failed
+                            }
+                        }
+                    });
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}

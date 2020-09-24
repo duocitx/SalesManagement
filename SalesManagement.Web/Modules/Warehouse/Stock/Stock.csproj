@@ -1,0 +1,152 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{ACA69A1F-52AF-44B3-A8E0-68632AEEC403}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Stock</RootNamespace>
+    <AssemblyName>Stock</AssemblyName>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <TargetFrameworkProfile />
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Bootstrap.cs" />
+    <Compile Include="Controllers\ExportController.cs" />
+    <Compile Include="Controllers\FixController.cs" />
+    <Compile Include="Controllers\ImportController.cs" />
+    <Compile Include="Controllers\ReturnController.cs" />
+    <Compile Include="Controllers\TransferController.cs" />
+    <Compile Include="Entities\Configurations\StockConfiguration.cs" />
+    <Compile Include="Entities\Stock.cs" />
+    <Compile Include="Mappers\Converters\PersonModelConverter.cs" />
+    <Compile Include="Mappers\Converters\ProductModelConverter.cs" />
+    <Compile Include="Mappers\PersonProfile.cs" />
+    <Compile Include="Mappers\VoucherItemProfile.cs" />
+    <Compile Include="Mappers\VoucherProfile.cs" />
+    <Compile Include="Models\Inventory.cs" />
+    <Compile Include="Models\PersonModel.cs" />
+    <Compile Include="Models\Export\ProductExportModel.cs" />
+    <Compile Include="Models\Import\ProductImportModel.cs" />
+    <Compile Include="Models\Export\VoucherExportItemModel.cs" />
+    <Compile Include="Models\Export\VoucherExportModel.cs" />
+    <Compile Include="Models\Import\VoucherImportItemModel.cs" />
+    <Compile Include="Models\Import\VoucherImportModel.cs" />
+    <Compile Include="Models\Transfer\ProductTransferModel.cs" />
+    <Compile Include="Models\Transfer\VoucherTransferItemModel.cs" />
+    <Compile Include="Models\Transfer\VoucherTransferModel.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Roles\ApproverRole.cs" />
+    <Compile Include="Roles\InventoryRole.cs" />
+    <Compile Include="Roles\SaleReportRole.cs" />
+    <Compile Include="Roles\StockRole.cs" />
+    <Compile Include="Services\ExportStockService.cs" />
+    <Compile Include="Services\ImportStockService.cs" />
+    <Compile Include="Services\Interfaces\IStockService.cs" />
+    <Compile Include="Services\InventoryService.cs" />
+    <Compile Include="Services\ReturnStockService.cs" />
+    <Compile Include="Services\StockService.cs" />
+    <Compile Include="Services\TransferStockService.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="module.dsoft" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\..\SalesManagement.Web.Data\SalesManagement.Web.Data.csproj">
+      <Project>{D5CDF2B2-7301-4CA4-B0E3-66332595BD5D}</Project>
+      <Name>SalesManagement.Web.Data</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Accounting\Journal\Journal.csproj">
+      <Project>{F59B90A1-AA72-4BED-8296-93DCBE0F3016}</Project>
+      <Name>Journal</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\Address\Address.csproj">
+      <Project>{26C1044C-8C0E-45ED-B045-25BFFDC9F038}</Project>
+      <Name>Address</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\People\People.csproj">
+      <Project>{4c4e1d14-7c87-4299-8dc4-8c06e93dd8c3}</Project>
+      <Name>People</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\PriceLists\PriceLists.csproj">
+      <Project>{2C6B8423-A19A-4FA1-B064-17AACE38EE76}</Project>
+      <Name>PriceLists</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\Products\Products.csproj">
+      <Project>{8ff8ddc7-6a82-4c03-a0bc-89ff3c598f72}</Project>
+      <Name>Products</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Categories\Warehouses\Warehouses.csproj">
+      <Project>{a19d3d66-450a-4f9b-bec8-2535d357ac13}</Project>
+      <Name>Warehouses</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Settings\Settings.csproj">
+      <Project>{74cba4da-eb1f-4641-a540-9d0394fdc9f7}</Project>
+      <Name>Settings</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Vouchers\Vouchers.csproj">
+      <Project>{b6d30d20-2fa6-4eba-991d-e46fe712f499}</Project>
+      <Name>Vouchers</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="DSoft">
+      <Version>2020.1.11</Version>
+    </PackageReference>
+    <PackageReference Include="DSoft.Barcode">
+      <Version>2020.1.12.10</Version>
+    </PackageReference>
+    <PackageReference Include="DSoft.Excel">
+      <Version>2020.1.12</Version>
+    </PackageReference>
+    <PackageReference Include="Microsoft.AspNet.Mvc">
+      <Version>5.2.7</Version>
+    </PackageReference>
+    <PackageReference Include="Newtonsoft.Json">
+      <Version>12.0.1</Version>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Views\Export\Detail.cshtml" />
+    <None Include="Views\Export\PrintXlsx.cshtml" />
+    <None Include="Views\Export\Form.cshtml" />
+    <Content Include="Views\Export\Index.cshtml" />
+    <None Include="Views\Import\Detail.cshtml" />
+    <None Include="Views\Import\Form.cshtml" />
+    <Content Include="Views\Import\Index.cshtml" />
+    <None Include="Views\Return\Detail.cshtml" />
+    <None Include="Views\Return\Form.cshtml" />
+    <None Include="Views\Return\Index.cshtml" />
+    <None Include="Views\Transfer\Detail.cshtml" />
+    <None Include="Views\Transfer\Form.cshtml" />
+    <None Include="Views\Transfer\Index.cshtml" />
+    <None Include="Web.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Transactions" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

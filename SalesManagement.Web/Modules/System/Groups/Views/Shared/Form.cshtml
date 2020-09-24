@@ -1,0 +1,99 @@
+﻿@using Groups.Models.ViewModels
+@model GroupViewModel
+
+<div id="app" class="animated fadein">
+    <div class="form-body">
+        <div class="form-row">
+            <div class="form-group col-md-6">
+                <label for="name">@L["Title"]</label>
+                <input v-model="Item.Name" type="text" class="form-control">
+            </div>
+        </div>
+    </div>
+    <div class="form-row">
+        <fieldset id="roles" class="w-100 border p-3 mb-3">
+            <legend class="w-auto m-0 pl-2 pr-2">@L["Roles"]</legend>
+            <div class="row d-flex align-self-stretch">
+                <template v-for="(RolesInGroup, Group) in Roles">
+                    <div class="col-md-4 col-sm-6 col-12">
+                        <div class="card mb-0 h-100">
+                            <div class="card-body p-2">
+                                <h6 class="card-title mb-2">{{ Group }}</h6>
+                                <hr class="mt-0 mb-2" />
+                                <div v-for="Role in RolesInGroup" class="form-check">
+                                    <label class="form-check-label">
+                                        <input class="form-check-input DSOFT_ROLE" type="checkbox" v-bind:value="Role.Value" v-bind:checked="Checked(Role.Value)" v-bind:data-subroles="Role.SubRoles.join(',')" @@click="ToggleRole" />
+                                        {{ Role.Text | translate }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </fieldset>
+    </div>
+    <div class="form-actions clearfix">
+        <div class="float-left">
+            <a href="/system/groups">&laquo; @L["Back to list"]</a>
+        </div>
+        <div class="float-right">
+            <button type="button" class="btn btn-danger" v-on:click="Reset">
+                <i class="fas icon-undo"></i> @L["Reset"]
+            </button>
+            <button type="button" class="btn btn-primary" v-on:click="Save">
+                <i class="fas icon-save"></i> @L["Save"]
+            </button>
+            <button type="button" class="btn btn-success" v-on:click="SaveAndNew">
+                <i class="fas icon-save"></i> @L["Save & New"]
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts{
+    <script type="text/javascript">
+        var viewModel = {
+            el: '#app',
+            baseUrl: '/system/groups',
+            addUrl: '/system/groups/add',
+            deleteUrl: '/system/groups/api/delete',
+            saveUrl: '/system/groups/api/save',
+            mixins: [DSoft.Mixins.Form],
+            data: function () {
+                return @Json(Model);
+            },
+            methods: {
+                Reset: function () {
+                    this.Item = Object.assign({}, @Json(Model.Item));
+                },
+                Checked: function (value) {
+                    var roles = this.Item.Roles || '';
+                    return roles.split(',').indexOf(value) > -1;
+                },
+                ToggleRole: function (evt) {
+                    var sub_roles = $(evt.target).data('subroles');
+                    if (sub_roles) {
+                        var checked = $(evt.target).prop('checked');
+                        $.each(sub_roles.split(','), function (index, item) {
+                            if (checked) {
+                                $('#roles .DSOFT_ROLE[value="' + item + '"]').prop('checked', true).prop('disabled', true);
+                                $('#roles .DSOFT_ROLE[value="' + item + '"]').closest('.form-check').addClass('disabled');
+                            } else {
+                                $('#roles .DSOFT_ROLE[value="' + item + '"]').prop('disabled', false);
+                                $('#roles .DSOFT_ROLE[value="' + item + '"]').closest('.form-check').removeClass('disabled');
+                            }
+                        });
+                    }
+                    var roles= $('#roles .DSOFT_ROLE:checked').map(function () {
+                        return this.value;
+                    }).get();
+                    this.Item.Roles = roles.join(',');
+                }
+            }
+        };
+
+        new Vue(viewModel);
+    </script>
+}
+

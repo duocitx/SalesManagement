@@ -1,0 +1,9 @@
+﻿{
+  "Name": "Transfer money",
+  "Code": "TransferMoney",
+  "Weight": 0,
+  "Category": "Accounting",
+  "Version": "2018.12.1.1",
+  "Description": "Transfer money",
+  "Dependencies": [ "Accounting", "Journal", "Vouchers" ]
+}
