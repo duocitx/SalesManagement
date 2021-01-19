@@ -1,5 +1,7 @@
 ﻿@model DSoft.Web.Mvc.ViewModels.ErrorViewModel
 
+@using System.Data.Entity.Validation
+
 @{
     Layout = null;
     var exception = @Model.Exception;
@@ -11,8 +13,21 @@
     <pre>
 @while(exception != null)
 {
+    if (exception is DbEntityValidationException)
+    {
+        foreach(var e in ((DbEntityValidationException)exception).EntityValidationErrors)
+        {
+        <span>Entity of type @e.Entry.Entity.GetType() in state @e.Entry.State has the following validation errors:</span>
+            foreach(var ve in e.ValidationErrors)
+            {
+                <span>- Property: @ve.PropertyName, Error: @ve.ErrorMessage</span>
+            }
+        }
+    }
+    else
+    {
     @exception
-
+    }
     exception = exception.InnerException;
 }
     </pre>
